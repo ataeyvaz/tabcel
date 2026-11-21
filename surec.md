@@ -1320,4 +1320,4 @@ Excel'in web sürümü (ücretsiz, Microsoft hesabıyla) Türkçe arayüze/yerel
 - `__version__` 0.2 (9f9fc8a); eagle-office alt modülü yerel depodan güncellendi; PyInstaller (85 MB) → `EagleOffice-1.5-kurulum.exe`.
 - **Kurulum tuzağı:** kayıt defterinde Tabcel/Sözcük sürümü yoktu (eski bağımsız kurulumdan) → akıllı kurulum "durum 3 = bilinmiyor" sayıp sessiz kipte seçmedi ve "yapılacak bir şey yok" diye çıktı (çıkış 1). Çözüm: `/COMPONENTS="tabcel"` ile kuruldu; şimdi kayıtta Tabcel 0.2.
 - Kurulu Tabcel ile GABİM duman testi (gerçek pencere): kutular, dikey başlıklar, %115, Calibri, P8 236000 — Excel'le aynı.
-- **Açık:** `%APPDATA%\Tabcelecovery` içinde testlerden kalmış 17 "Adsız" kurtarma dosyası (17:10–19:20); silme kullanıcı onayı bekliyor. **Test yalıtım hatası:** testler gerçek kurtarma klasörüne yazıyor — conftest'te geçici klasöre yönlendirilmeli.
+- **Kurtarma klasörü temizlendi (kullanıcı: "17'sini de sil"):** testlerden kalmış 17 "Adsız" dosya silindi; klasör boş. **Test yalıtım hatası:** testler gerçek kurtarma klasörüne yazıyor — conftest'te geçici klasöre yönlendirilmeli.
