@@ -34,6 +34,13 @@ Yazım kuralları:
 
 En yenisi en üstte.
 
+## 21 Kasım 2026
+- **Şekiller ve belirtme çizgileri:** Excel'de çizilmiş dikdörtgen, elips ve **belirtme çizgisi** (oklu açıklama kutusu, ör. krokide "E:1", "DEĞERLEME KONUSU TAŞINMAZ") artık görünür, taşınır, boyutlandırılır, öne/arkaya getirilir ve **kaydedince korunur**. Bkz. [Grafikler ve Resimler](konu:grafikler).
+- **Panodan resim yapıştırma:** ekran alıntısı ya da kopyalanan bir resim `Ctrl+V` ile etkin hücreye yapışır.
+- **Resmi Değiştir:** resme sağ tıklayıp **Resmi Değiştir → Dosyadan… / Panodan**: yeni resim aynı yere, aynı genişlikte gelir; üstündeki şekiller üstte kalır (kroki şablonları için).
+- **Kamera resimleri:** Excel'in kamera aracıyla (bağlantılı resim) eklenmiş görüntüler açılır; sabit resim olarak gösterilir ve kaydedilir.
+- **Sütun ve satır ölçüleri Excel'le aynı:** sütun genişlikleri Excel'in hesabıyla okunur/yazılır (önceden %3–8 geniş görünüyordu), sayfanın varsayılan sütun genişliği ve Excel'in kendi hesapladığı satır yükseklikleri okunur. Resimler ve şekiller kaydedince Excel'de kaymaz.
+
 ## 15 Ekim 2026
 - **İşlev kitaplığı genişledi** (2026-10-15, adlar ve sonuçlar gerçek Excel'de doğrulandı): trigonometri (`SİN`, `COS`, `TAN`, `ASİN`, `ATAN2`…), sayı kuramı (`ÇARPINIM`, `KOMBİNASYON`, `OBEB`, `OKEK`, `ROMEN`, `TABAN`…), bit ve sayı tabanı çevirme (`BİTVE`, `DEC2BIN`, `HEX2DEC`…), istatistik (`STDSAPMA.S/P`, `VAR.S/P`, `YÜZDEBİRLİK`, `DÖRTTEBİRLİK`, `KORELASYON`, `EĞİM`, `TAHMİN`, `NORM.DAĞ`, `NORM.TERS`, `RANK.EŞİT`…), metin (`DAMGA`, `KOD`, `SAYIDÜZENLE`, `LİRA`, `SAYIDEĞERİ`, `ÖNCEKİMETİN`, `SONRAKİMETİN`…), tarih (`TARİHSAYISI`, `ZAMANSAYISI`, `GÜN360`, `YILORAN`, `ISOHAFTASAY`, `TAMİŞGÜNÜ.ULUSL`, `İŞGÜNÜ.ULUSL`), finans (`FAİZTUTARI`, `ANA_PARA_ÖDEMESİ`, `TAKSİT_SAYISI`, `DA`, `YAT`, `AZALANBAKİYE`, `ÇİFTAZALANBAKİYE`, `AİÇVERİMORANI`, `ANBD`…) bilgi (`ÇİFTMİ`, `TEKMİ`, `HATA.TİPİ`, `TÜR`, `ADRES`, `SAYFA`…), matris/dizi (`DÇARP`, `DETERMİNANT`, `DİZEY_TERS`, `BİRİMMATRİS`, `SIKLIK`, `EĞİLİM`, `BÜYÜME`, `DOT`, `SATIRSAR`, `SÜTUNSAR`, `METİNBÖL`) ve veritabanı (`VSEÇTOPLA`, `VSEÇORT`, `VSEÇSAY`, `VSEÇMAK`, `VSEÇMİN`, `VAL`) işlevleri, ayrıca `TOPLAMA` (AGGREGATE)..
 - **Şablonlar için Kayıt Formu** (Veri → Kayıt Formu, `Ctrl+Alt+F`): tablodaki kayıtları form olarak girin; kurallar (zorunlu, benzersiz, stok eksiye düşmesin…) tabloyla aynıdır. **Tablo Sağlığı** artık *Şablon kural ihlali* de bulur. Ayrıntı: "Şablondan Yeni".
@@ -314,6 +321,19 @@ Grafik görünen alanın ortasına yerleşir. {APP_NAME} seçimden **serileri ke
 
 **Ekle → Resim…** ile bir resim dosyası (PNG, JPEG, GIF, BMP; en çok 25 MB) seçin. Resim görünen alanın ortasına, doğal boyutunda (en çok 600 piksel genişlik) eklenir. Grafiklerdeki gibi taşınır, boyutlandırılır (köşeden sürüklerken oran korunur, `Shift` oranı serbest bırakır), `Delete` ile silinir, kopyalanıp yapıştırılır ve sağ tık menüsüyle öne/arkaya getirilir. Resim kırpma, döndürme ve parlaklık ayarı yoktur.
 
+## Resmi değiştirme ve panodan resim
+
+- **Panodan yapıştırma:** bir ekran alıntısı alın ya da bir resmi kopyalayın, hücreyi seçip `Ctrl+V`'ye basın: resim sol üst köşesi etkin hücrede olacak biçimde yapışır. Panoda hücre ya da metin de varsa (ör. Excel'den hücre kopyaladıysanız) her zamanki gibi hücreler yapışır.
+- **Resmi Değiştir:** resme sağ tıklayın → **Resmi Değiştir → Dosyadan…** ya da **Panodan**. Yeni resim eskisinin yerine, **aynı konum ve genişlikte** gelir (yükseklik yeni resmin oranına göre ayarlanır, resim bozulmaz). Resmin **üstündeki şekiller üstte kalır**: kroki şablonunda yalnız resmi değiştirip E:1, E:2… kutularını yeni yerlerine sürüklemeniz yeter. `Ctrl+Z` ile geri alınır.
+
+## Şekiller (belirtme çizgisi, dikdörtgen, elips)
+
+Excel'de çizilmiş **dikdörtgen, yuvarlak köşeli dikdörtgen, elips ve belirtme çizgisi** (oklu açıklama kutusu) şekilleri dolgu rengi ve saydamlığı, çerçeve rengi ve kalınlığı ve metniyle (kalın, italik, renk, boyut, hizalama) gösterilir. Resim ve grafikler gibi seçilir, sürüklenerek taşınır, köşesinden boyutlandırılır, `Delete` ile silinir, kopyalanıp yapıştırılır, sağ tık menüsünden öne/arkaya getirilir ve **kaydedince korunur** (Excel'de aynı yerde açılır). Okun ucu kutuyla birlikte taşınır.
+
+Henüz yapılamayanlar: yeni şekil çizmek, şeklin metnini {APP_NAME}'te düzenlemek ve okun ucunu ayrıca sürüklemek (Excel'deki sarı tutamaç). Gruplanmış şekiller, bağlayıcı çizgiler, serbest çizimler, SmartArt ile şekillerdeki gölge, gradyan dolgu, 3B ve döndürme desteklenmez; dosyada varsa açarken uyarılır ve kaydederseniz dosyadan çıkar.
+
+**Kamera resimleri:** Excel'in kamera aracıyla eklenmiş (bir hücre aralığının canlı görüntüsü olan) resimler, dosyadaki son görüntüleriyle **sabit resim** olarak açılır; aralık değişince güncellenmez ve kaydedince sabit resim olarak yazılır.
+
 **Excel'de değiştirilmiş grafikler:** Excel'de bir grafiğe eğilim çizgisi, ikincil eksen, birleşik grafik, gradyan/desen dolgusu, hata çubukları, logaritmik eksen, veri etiketi ayrıntıları, düzgünleştirilmiş çizgi gibi {APP_NAME}'in desteklemediği öğeler eklenmişse, dosyayı açarken **hangi grafikte (ve hangi sayfada) hangi öğelerin olduğu** uyarı çubuğunda yazılır ve kaydederken ayrıca sorulur; kaydederseniz bu öğeler dosyadan çıkar. Dosyayı daha önce {APP_NAME} kaydetmişse yazı boyutu, tema rengi, çubuk aralığı gibi **biçim** değişiklikleri de aynı şekilde bildirilir. Excel'de hiçbir şey değiştirmeden aç-kaydet yapılmış dosyada uyarı çıkmaz.
 
 **Başka çalışma kitabına kopyalama:** grafik ve resim aynı kitabın başka sayfasına kopyalanıp kesilip yapıştırılabilir. **Başka bir kitaba** yalnız **resim** yapıştırılır (kopya olarak; "kes" bile kaynağı silmez). Grafik başka kitaba yapıştırılamaz, çünkü verisi kendi kitabındaki sayfalara bağlıdır; önce verisini o kitaba taşıyıp grafiği orada oluşturun.
@@ -454,6 +474,9 @@ Bir grafik seçiliyken beliren **Grafik** sekmesinde: tür ve veri değiştirme,
 # Excel'den Farklar
 
 {APP_NAME} Excel davranışını esas alır; aşağıdakiler **bilerek** farklıdır ya da henüz yoktur.
+
+- **Şekiller:** yalnız dosyada olan dikdörtgen/elips/belirtme çizgisi gösterilir, düzenlenir ve korunur; yeni şekil çizme, şekil metnini düzenleme ve ok ucu tutamacı henüz yok. **Resmi Değiştir** yeni resmin genişliğini korur, yüksekliği resmin oranına göre ayarlar. **Kamera resimleri** canlı değildir.
+- **Satır yükseklikleri:** Excel'in kendi hesapladığı yükseklikler kaydedince "elle ayarlanmış" olarak yazılır (Excel bu dosyalarda yüksekliği açılışta yeniden hesaplayıp resimleri kaydırıyordu).
 
 - **`EĞİLİM`, `BÜYÜME`, `DOT`** yalnız tek bağımsız değişkenle çalışır. `LAMBDA` ailesi (`MAP`, `REDUCE`, `SCAN`, `MAKEARRAY`), `DAB` (VDB), `HÜCRE` ve `BİLGİ` yoktur.
 - **`AİÇVERİMORANI` (XIRR)** köke Excel'den biraz daha sıkı yaklaşır (Excel yinelemeyi 10⁻⁸ doğrulukta keser); sonuçlar ilk 7–8 ondalıkta aynıdır. **`ANBD` (XNPV)** Excel gibi oran 0 ve altında `#SAYI!` verir.

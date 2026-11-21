@@ -2241,6 +2241,8 @@ class Izgara(NesneEtkilesimi, NesneKatmani, QAbstractScrollArea):
 
     def _pano_degisti(self) -> None:
         """Pano başka bir uygulamadan/kopyalamadan değiştiyse işareti kaldır."""
+        # nesne kopyası sistem panosuna yazılmaz: pano sonradan değiştiyse (ör. ekran alıntısı) Ctrl+V onu yapıştırsın
+        Izgara._nesne_panosu = None
         d = Izgara._pano_durumu
         if d is not None:
             md = QApplication.clipboard().mimeData()
@@ -2335,10 +2337,13 @@ class Izgara(NesneEtkilesimi, NesneKatmani, QAbstractScrollArea):
 
     def yapistirilabilir(self) -> bool:
         md = QApplication.clipboard().mimeData()
-        return md is not None and (md.hasFormat(self.MIME_HUCRELER) or md.hasHtml() or md.hasText())
+        return md is not None and (md.hasFormat(self.MIME_HUCRELER) or md.hasHtml() or md.hasText()
+                                   or md.hasImage())
 
     def yapistir(self) -> None:
         if Izgara._nesne_panosu is not None and self.nesne_yapistir():
+            return
+        if self.resim_yapistir():                    # T11 S6: panoda yalnız resim (ekran alıntısı, kopyalanan resim)
             return
         veri = self._pano_oku()
         if veri is None:

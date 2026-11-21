@@ -65,7 +65,7 @@ Not: Tabcel çökmüyor; "açılış hatası" (2)'deki uyarı şerididir.
 | S3 | Izgara/yazdır çizimi | ekran görüntüsü Excel'le karşılaştırılır |
 | S4 | Etkileşim (taşı/boyut/uç tutamacı/metin düzenleme/z sırası) | elle + birim test |
 | S5 ✅ | .xlsx yazma + Excel COM doğrulaması (+ sütun genişliği düzeltmesi) | GABİM gidiş-dönüş: Excel'de 5 şekil, metin ve konum aynı (±0,5 pt) |
-| S6 | Panodan resim, Resmi Değiştir | kroki değiştir senaryosu |
+| S6 ✅ | Panodan resim, Resmi Değiştir | kroki değiştir senaryosu (Excel'de doğrulandı) |
 | S7 | Ekle → Şekiller, yardım.md, test.md, surec.md, paket | tam test koşusu |
 
 ## 8. Excel'den bilinçli farklar (ilk sürüm)

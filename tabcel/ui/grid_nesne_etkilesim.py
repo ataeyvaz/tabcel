@@ -13,7 +13,31 @@ from PySide6.QtWidgets import QMenu
 
 from ..model.grafik import EN_KUCUK_BOYUT, Grafik, Konum, Resim
 from ..model.komutlar import Grup, NesneDegis, NesneEkle, NesneSil, NesneSirala
+from ..model.resim_yukle import UZANTILAR, resim_coz, resim_olustur, resim_yukle
 from . import theme
+
+MIME_TABCEL_HUCRELER = "application/x-tabcel-hucreler"
+
+
+def pano_resmi() -> Optional[bytes]:
+    """Sistem panosundaki resim (PNG baytları) — yalnız panoda hücre/metin YOKSA: Excel'den hücre kopyalanınca panoya
+    resmi de konur, o durumda hücre yapıştırması öncelikli kalmalı. Ekran alıntısı / "resmi kopyala" → resim."""
+    from PySide6.QtCore import QBuffer, QIODevice
+    from PySide6.QtGui import QImage
+    from PySide6.QtWidgets import QApplication
+    md = QApplication.clipboard().mimeData()
+    if md is None or not md.hasImage():
+        return None
+    if md.hasFormat(MIME_TABCEL_HUCRELER) or (md.hasText() and md.text().strip()):
+        return None
+    img = md.imageData()
+    img = img if isinstance(img, QImage) else QImage(img)
+    if img is None or img.isNull():
+        return None
+    tampon = QBuffer()
+    tampon.open(QIODevice.WriteOnly)
+    img.save(tampon, "PNG")
+    return bytes(tampon.data())
 
 TUTAMACLAR = ("nw", "n", "ne", "e", "se", "s", "sw", "w")
 TUTAMAC = 7                      # piksel (tutamaç karesi)
@@ -297,6 +321,60 @@ class NesneEtkilesimi:
         self.degisti.emit()
         return kmt.nesne.kimlik
 
+    # ------------------------------------------------------------------ T11 S6: panodan resim, Resmi Değiştir
+    def resim_yapistir(self) -> bool:
+        """Panoda yalnız resim varsa (hücre/metin yoksa) etkin hücreye resim olarak yapıştırır (Excel gibi sol üstü
+        etkin hücrede); TEK geri al adımı. Panoda resim yoksa False (hücre yapıştırması sürer)."""
+        veri = pano_resmi()
+        if veri is None:
+            return False
+        try:
+            r = resim_olustur(veri, konum=Konum(self._aktif[0], self._aktif[1]))
+        except ValueError as hata:
+            self.uyari.emit(str(hata))
+            return True
+        self.nesne_ekle(r)
+        return True
+
+    def resim_degistir(self, kimlik: int, veri: bytes) -> bool:
+        """Resmin içeriğini değiştirir: konum, genişlik, ad ve z sırası korunur (üstündeki şekiller üstte kalır);
+        yükseklik yeni resmin oranından. TEK geri al adımı."""
+        n = self.sayfa.nesne(kimlik)
+        if not isinstance(n, Resim):
+            return False
+        try:
+            g, y = resim_coz(veri)
+        except ValueError as hata:
+            self.uyari.emit(str(hata))
+            return False
+        w = n.boyut[0]
+        return self.nesne_uygula(n.degistir(veri=veri, boyut=(w, max(1, round(w * y / g)))))
+
+    def _resim_dosyasi_sor(self) -> str:
+        """Resmi Değiştir → Dosyadan: dosya seçimi (testlerde yamalanır)."""
+        from PySide6.QtWidgets import QFileDialog
+        yol, _ = QFileDialog.getOpenFileName(self, "Resmi Değiştir", "",
+                                             f"Resimler ({UZANTILAR});;Tüm dosyalar (*.*)")
+        return yol
+
+    def resim_degistir_dosyadan(self, kimlik: int) -> bool:
+        yol = self._resim_dosyasi_sor()
+        if not yol:
+            return False
+        try:
+            veri = resim_yukle(yol).veri
+        except ValueError as hata:
+            self.uyari.emit(str(hata))
+            return False
+        return self.resim_degistir(kimlik, veri)
+
+    def resim_degistir_panodan(self, kimlik: int) -> bool:
+        veri = pano_resmi()
+        if veri is None:
+            self.uyari.emit("Panoda resim yok. Önce bir resmi ya da ekran alıntısını kopyalayın.")
+            return False
+        return self.resim_degistir(kimlik, veri)
+
     def nesne_kopyala(self, kesilen: bool) -> bool:
         n = self.sayfa.nesne(self._secili_nesne) if self._secili_nesne is not None else None
         if n is None:
@@ -363,6 +441,12 @@ class NesneEtkilesimi:
         geri = m.addMenu("Arkaya Gönder")
         geri.addAction("Arkaya Gönder", lambda: self.nesne_sirala("arkaya_gonder"))
         geri.addAction("Bir Adım Arkaya", lambda: self.nesne_sirala("bir_arkaya"))
+        if isinstance(n, Resim):
+            m.addSeparator()
+            d = m.addMenu("Resmi Değiştir")
+            d.addAction("Dosyadan…", lambda k=n.kimlik: self.resim_degistir_dosyadan(k))
+            a = d.addAction("Panodan", lambda k=n.kimlik: self.resim_degistir_panodan(k))
+            a.setEnabled(pano_resmi() is not None)
         if isinstance(n, Grafik):
             m.addSeparator()
             for metin, istek in (("Veriyi Seç…", "veri"), ("Grafik Türünü Değiştir…", "tur"),
