@@ -49,6 +49,24 @@ from .renkli import renkli_ciz
 VARSAYILAN_DOGRULAMA_IL = "Bu değer, bu hücre için tanımlanan veri doğrulama kısıtlamalarıyla eşleşmiyor."
 FILTRE_MAVISI = "#0563C1"        # filtreli listede satır numaraları (Excel)
 VARSAYILAN_PUNTO = 11.0     # `Stil.boyut` bu değere göre ölçeklenir (Excel varsayılanı 11 punto)
+_HUCRE_AILESI: Optional[str] = None
+
+
+def hucre_yazi_tipi() -> Optional[QFont]:
+    """Hücrelerin temel yazı tipi (T12b): Excel'in varsayılanı Calibri 11 (yoksa Aptos, yoksa Segoe UI), gerçek
+    punto — `Stil.boyut` buna göre ölçeklendiği için 10 punto Verdana da gerçekten 10 punto çizilir. Windows'ta
+    Calibri 11'de rakam 7 px (Excel'in sütun formülündeki en geniş rakam), satır 18 px — ölçüldü. Hiçbiri yoksa
+    (ör. yazı tipsiz ekransız test ortamı) None: pencere yazı tipi kalır (eski davranış)."""
+    global _HUCRE_AILESI
+    if _HUCRE_AILESI is None:
+        from PySide6.QtGui import QFontDatabase
+        aileler = set(QFontDatabase.families())
+        _HUCRE_AILESI = next((a for a in ("Calibri", "Aptos", "Segoe UI") if a in aileler), "")
+    if not _HUCRE_AILESI:
+        return None
+    f = QFont(_HUCRE_AILESI)
+    f.setPointSizeF(VARSAYILAN_PUNTO)
+    return f
 _YATAY_BAYRAK = {"genel": Qt.AlignLeft, "sol": Qt.AlignLeft, "doldur": Qt.AlignLeft,
                  "iki_yana": Qt.AlignLeft, "orta": Qt.AlignHCenter,
                  "secim_ortasi": Qt.AlignHCenter, "sag": Qt.AlignRight}
@@ -306,6 +324,10 @@ class Izgara(NesneEtkilesimi, NesneKatmani, QAbstractScrollArea):
         self._isaret_yaziyor = False
         self._oto: Dict[int, int] = {}                       # satır → otomatik yükseklik (piksel, yakınlaştırılmış)
         self._oto_ok = False                                 # otomatik yükseklikler güncel mi
+        # T12b: hücre yazı tipi Excel'in varsayılanı (Calibri 11, gerçek punto); pencere yazı tipi (Segoe UI 9) değil
+        _hf = hucre_yazi_tipi()
+        if _hf is not None:
+            self.setFont(_hf)
         self._doldur: Optional[dict] = None                # doldurma tutamacı sürüklemesi: {kaynak, hedef}
         self._vurgu: Optional[Tuple[int, int]] = None      # geçici vurgu (Hesap İzleme panelinden gidilen hücre)
         self._son_doldurma: Optional[dict] = None          # son doldurma: {kaynak, hedef, komut, secili} (Otomatik Doldurma Seçenekleri)
@@ -371,11 +393,9 @@ class Izgara(NesneEtkilesimi, NesneKatmani, QAbstractScrollArea):
             return 0.0
         if not self._oto_ok:
             self._oto_hesapla()
-        if self._oto and satir not in self.sayfa.satir_yukseklik:
-            o = self._oto.get(satir)
+        if self._oto and satir not in self.sayfa.satir_yukseklik and satir not in self.sayfa.dosya_yukseklik:
+            o = self._oto.get(satir)                   # T12b: dosyadaki yükseklik varsa o (Excel açılışta korur)
             if o:
-                if satir in self.sayfa.dosya_yukseklik:   # Excel'in yazdığı yükseklikten kısa olmaz
-                    return max(o / self.yakinlastirma, float(h))
                 return o / self.yakinlastirma
         return float(h)
 
@@ -385,10 +405,10 @@ class Izgara(NesneEtkilesimi, NesneKatmani, QAbstractScrollArea):
             return 0
         if not self._oto_ok:
             self._oto_hesapla()
-        if self._oto and satir not in self.sayfa.satir_yukseklik:
+        if self._oto and satir not in self.sayfa.satir_yukseklik and satir not in self.sayfa.dosya_yukseklik:
             o = self._oto.get(satir)
             if o:                               # elle ayarlanmamış satır içeriğe göre uzar (Excel)
-                return max(o, self._z(h)) if satir in self.sayfa.dosya_yukseklik else o
+                return o
         return self._z(h)
 
     def _oto_gecersiz(self) -> None:

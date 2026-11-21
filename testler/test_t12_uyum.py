@@ -70,3 +70,42 @@ def test_dikey_metin_cizimi(app):
     assert yuk > 3 * gen and ust < 20                                  # 180°, üst hiza: yukarıdan başlar
     gen, yuk, _ = murekkep(Stil(aci=255))
     assert yuk > gen                                                    # harfler alt alta
+
+
+# ------------------------------------------------------------------ T12b yazı tipi ve satır yüksekliği
+def test_hucre_yazi_tipi_windowsta_calibri_11():
+    """Gerçek Windows platformunda (ayrı süreç; testler ekransız çalışır): Calibri 11, rakam 7 px (Excel'in sütun
+    genişliği formülündeki en geniş rakam), satır 18 px."""
+    import subprocess
+    import sys
+    if sys.platform != "win32":
+        pytest.skip("yalnız Windows")
+    kod = ("from PySide6.QtWidgets import QApplication; from PySide6.QtGui import QFontMetrics; a=QApplication([]);"
+           "from tabcel.ui.grid import hucre_yazi_tipi as h; f=h(); m=QFontMetrics(f);"
+           "print(f.family(), f.pointSizeF(), m.horizontalAdvance('0'), m.height())")
+    ortam = dict(os.environ, QT_QPA_PLATFORM="windows")
+    cikti = subprocess.run([sys.executable, "-c", kod], capture_output=True, text=True, env=ortam,
+                           cwd=os.path.dirname(os.path.dirname(__file__)), timeout=60).stdout.split()
+    if not cikti or cikti[0] != "Calibri":
+        pytest.skip(f"Calibri yok: {cikti}")
+    assert cikti[1:] == ["11.0", "7", "18"]
+
+
+def test_dosyadaki_satir_yuksekligi_otomatik_hesaptan_once(app):
+    from tabcel.model.stil import Stil
+    from tabcel.ui.window import Pencere
+    k = CalismaKitabi()
+    s = k.sayfalar[0]
+    uzun = "çok uzun bir başlık metni " * 6
+    for r in (2, 3):
+        s.ata(r, 1, Hucre(uzun))
+    kim = s.havuz.kimlik(Stil(kaydir=True))
+    s.bicim_yaz({(2, 1): kim, (3, 1): kim}, {}, {})
+    s.dosya_yukseklik[2] = 40                                       # Excel'in dosyaya yazdığı (customHeight'siz)
+    p = Pencere(k)
+    p.show()
+    g = p.izgara()
+    assert g._yuk(2) == g._z(40)                                    # dosyadaki korunur (Excel açılışta yeniden hesaplamaz)
+    assert g._yuk(3) > g._z(40)                                     # dosyada yoksa içerik kadar uzar
+    p.degisti_mi = lambda: False
+    p.close()
