@@ -744,6 +744,12 @@ def kaydet(kitap: CalismaKitabi, yol: str, parola: Optional[str] = None) -> Rapo
         if sayfa.dondur:
             ws.freeze_panes = f"{get_column_letter(sayfa.dondur[1])}{sayfa.dondur[0]}"
         ws.sheet_view.showGridLines = sayfa.kilavuz
+        if sayfa.yakinlastirma != 100:                       # T12c: sayfa yakınlaştırması ve görünüm türü
+            ws.sheet_view.zoomScale = sayfa.yakinlastirma
+            if sayfa.gorunum_turu == "pageBreakPreview":
+                ws.sheet_view.zoomScaleSheetLayoutView = sayfa.yakinlastirma
+        if sayfa.gorunum_turu in ("pageBreakPreview", "pageLayout"):
+            ws.sheet_view.view = sayfa.gorunum_turu
         _yapi_yaz(ws, sayfa.sayfa_yapisi)
         if sayfa.filtre is not None:
             _filtre_yaz(ws, sayfa.filtre, rapor)
@@ -1497,6 +1503,17 @@ def _ac(yol, parola: Optional[str] = None) -> "tuple[CalismaKitabi, Rapor]":
             except Exception:
                 dondur = None
         s.gorunum_yaz(dondur=dondur, kilavuz=bool(ws.sheet_view.showGridLines is not False))
+        sv = ws.sheet_view                                   # T12c: yakınlaştırma ve görünüm türü
+        gt = sv.view if sv.view in ("pageBreakPreview", "pageLayout") else "normal"
+        z = (sv.zoomScaleSheetLayoutView if gt == "pageBreakPreview" else None) or sv.zoomScale
+        try:
+            z = int(z) if z else 100
+        except (TypeError, ValueError):
+            z = 100
+        s.yakinlastirma = z if 10 <= z <= 400 else 100
+        s.gorunum_turu = gt
+        if gt == "pageBreakPreview":                          # Sayfa Sonu Önizleme: sayfa sınırları görünür
+            s.gorunum_yaz(sayfa_sonlari=True)
         s.sayfa_yapisi = _yapi_oku(ws, rapor)
         _filtre_oku(ws, s, rapor)
         _dogrulamalari_oku(ws, s, kitap, rapor)

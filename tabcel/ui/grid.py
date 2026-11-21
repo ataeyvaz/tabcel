@@ -1882,6 +1882,7 @@ class Izgara(NesneEtkilesimi, NesneKatmani, QAbstractScrollArea):
         if abs(oran - self.yakinlastirma) < 1e-9:
             return
         self.yakinlastirma = oran
+        self.sayfa.yakinlastirma = round(oran * 100)   # T12c: Excel gibi son yakınlaştırma dosyaya yazılır
         self._oto_ok = False
         self._sayfa_adimlari()
         self._duzenleyici_yerlestir()

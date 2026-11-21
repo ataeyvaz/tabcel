@@ -92,6 +92,10 @@ class Sayfa:
         self.dondur: Optional[Tuple[int, int]] = None   # kaydırılabilir bölgenin sol üst hücresi; None = dondurma yok
         self.kilavuz: bool = True                  # kılavuz çizgileri görünür mü
         self.sayfa_sonlari: bool = False           # ekranda sayfa sınırı çizgileri (T9; dosyaya yazılmaz)
+        # T12c: Excel `sheetView` — sayfanın yakınlaştırması (%) ve görünüm türü (normal / pageBreakPreview /
+        # pageLayout); okunur, ızgara açılırken uygulanır, kayıtta korunur (geri al yığınına girmez)
+        self.yakinlastirma: int = 100
+        self.gorunum_turu: str = "normal"
         self.sayfa_yapisi = SayfaYapisi()           # yazdırma ayarları (Faz 4 / 4d)
         self.birlesimler: List[Aralik] = []        # birleştirilmiş hücre aralıkları (çakışmaz, ≥ 2 hücre)
         self._birlesim_idx: Dict[Anahtar, Aralik] = {}   # birleşimin kapsadığı her hücre → aralığı

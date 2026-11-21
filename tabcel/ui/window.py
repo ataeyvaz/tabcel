@@ -773,6 +773,8 @@ class Pencere(DosyaIslemleri, BulutIslemleri, HizliErisim, QMainWindow):
         g.gecmisIslemi.connect(self._gecmis_islemi_ayarla)
         self._izgaralar[sayfa] = g
         self.izgara_yigini.addWidget(g)
+        if sayfa.yakinlastirma != 100:                     # T12c: dosyadaki sayfa yakınlaştırması
+            g.yakinlastir(sayfa.yakinlastirma / 100)
         return g
 
     def _birlestirme_onayi(self) -> bool:

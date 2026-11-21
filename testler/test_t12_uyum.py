@@ -109,3 +109,31 @@ def test_dosyadaki_satir_yuksekligi_otomatik_hesaptan_once(app):
     assert g._yuk(3) > g._z(40)                                     # dosyada yoksa içerik kadar uzar
     p.degisti_mi = lambda: False
     p.close()
+
+
+# ------------------------------------------------------------------ T12c yakınlaştırma ve görünüm
+def test_sayfa_yakinlastirma_ve_gorunum_gidis_donus(app, tmp_path):
+    from tabcel.ui.window import Pencere
+    wb = Workbook()
+    ws = wb.active
+    ws["A1"] = 1
+    ws.sheet_view.zoomScale = 115
+    ws.sheet_view.view = "pageBreakPreview"
+    ws2 = wb.create_sheet("İki")
+    ws2.sheet_view.zoomScale = 154
+    yol = str(tmp_path / "z.xlsx")
+    wb.save(yol)
+    k, _ = xlsx_io.ac(yol)
+    s1, s2 = k.sayfalar
+    assert (s1.yakinlastirma, s1.gorunum_turu, s1.sayfa_sonlari) == (115, "pageBreakPreview", True)
+    assert (s2.yakinlastirma, s2.gorunum_turu) == (154, "normal")
+    p = Pencere(k)
+    p.show()
+    assert abs(p.izgara().yakinlastirma - 1.15) < 1e-9                # ızgara dosyadaki yakınlaştırmayla açılır
+    p.izgara().yakinlastir(1.3)                                        # kullanıcı değiştirir → kaydedilir
+    p.degisti_mi = lambda: False
+    p.close()
+    xlsx_io.kaydet(k, str(tmp_path / "z2.xlsx"))
+    wb2 = load_workbook(str(tmp_path / "z2.xlsx"))
+    assert wb2.worksheets[0].sheet_view.zoomScale == 130 and wb2.worksheets[0].sheet_view.view == "pageBreakPreview"
+    assert wb2.worksheets[1].sheet_view.zoomScale == 154 and wb2.worksheets[1].sheet_view.view in (None, "normal")
