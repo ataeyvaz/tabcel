@@ -146,7 +146,7 @@ def ac(yol: str) -> "tuple[CalismaKitabi, Rapor]":
             if c >= MAX_COL:
                 continue
             if ci.width:
-                s.sutun_genislik[c + 1] = olcu.genislik_sinirla(olcu.karakter_px(ci.width / 256))
+                s.sutun_genislik[c + 1] = olcu.genislik_sinirla(olcu.dosya_genisligi_px(ci.width / 256))
             if ci.hidden:
                 s.gizli_sutun.add(c + 1)
         s.bicim_yaz(stiller, {}, {})

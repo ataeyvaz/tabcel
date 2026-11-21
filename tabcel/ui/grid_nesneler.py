@@ -17,7 +17,9 @@ from PySide6.QtGui import QImage, QPainter, QPixmap
 from ..model.adres import Aralik
 from ..model.grafik import Grafik, Konum, Resim, grafik_aralik_kesisir
 from ..model.grafik_verisi import grafik_verisi
+from ..model.sekil import Sekil, tasma
 from .grafik_boyayici import grafik_ciz
+from .sekil_boyayici import PT_PX, sekil_ciz
 
 NESNE_ERTELEME_MS = 30
 
@@ -172,7 +174,25 @@ class NesneKatmani:
         self._resim_onb[n.kimlik] = (n.veri, img)
         return img
 
+    def _sekil_tasmasi(self, n, w: int, h: int) -> Tuple[int, int, int, int]:
+        """Şeklin kutu dışına taşması (sol, üst, sağ, alt; ekran pikseli) + çizgi kalınlığı payı; şekil değilse 0."""
+        if not isinstance(n, Sekil):
+            return 0, 0, 0, 0
+        pay = int(n.cizgi_kalinlik * PT_PX * self.yakinlastirma) + 2 if n.cizgi else 1
+        return tuple(t + pay for t in tasma(n, w, h))
+
     def _nesne_olustur(self, n, w: int, h: int, dpr: float) -> QPixmap:
+        if isinstance(n, Sekil):                          # taşma payıyla büyük, saydam pixmap
+            sol, ust, sag, alt = self._sekil_tasmasi(n, w, h)
+            pm = QPixmap(max(1, round((w + sol + sag) * dpr)), max(1, round((h + ust + alt) * dpr)))
+            pm.setDevicePixelRatio(dpr)
+            pm.fill(Qt.transparent)
+            p = QPainter(pm)
+            try:
+                sekil_ciz(p, n, sol, ust, w, h, self.yakinlastirma)
+            finally:
+                p.end()
+            return pm
         pm = QPixmap(max(1, round(w * dpr)), max(1, round(h * dpr)))
         pm.setDevicePixelRatio(dpr)
         pm.fill(Qt.transparent if isinstance(n, Resim) else Qt.white)
@@ -206,6 +226,14 @@ class NesneKatmani:
             dik, pencere = sonuc
             if n.kimlik == self._secili_nesne:
                 secili_dik = dik
+            if isinstance(n, Sekil):                      # her boyutta vektörden çizilir (ucuz); uç kutu dışına taşar
+                sol, ust, sag, alt = self._sekil_tasmasi(n, dik.width(), dik.height())
+                genis = dik.adjusted(-sol, -ust, sag, alt)
+                kirpma = genis.intersected(pencere).intersected(kirp)
+                if not kirpma.isEmpty():
+                    p.setClipRect(kirpma)
+                    p.drawPixmap(genis.topLeft(), self._nesne_pixmap(n, dik.width(), dik.height()))
+                continue
             kirpma = dik.intersected(pencere).intersected(kirp)
             if kirpma.isEmpty():
                 continue

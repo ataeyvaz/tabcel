@@ -43,7 +43,7 @@ from openpyxl.utils.datetime import to_excel
 
 from .. import APP_NAME
 from ..formul import ceviri
-from . import sifreleme, xlsx_grafik, xlsx_hizli, xlsx_kayip
+from . import sifreleme, xlsx_grafik, xlsx_hizli, xlsx_kayip, xlsx_sekil
 from ..formul.sozcuk import FormulHatasi
 from ..model import olcu
 from ..model.ad import AdHatasi, TanimliAd, ad_dogrula
@@ -57,6 +57,7 @@ from ..model.sayfa import CalismaKitabi, Hucre, Sayfa, TasmaHucre
 
 xlsx_hizli.kur()                       # hızlı hücre okuyucu (openpyxl yaması); TABCEL_YAVAS_OKUYUCU=1 ile kapanır
 from ..model.sayfa_yapisi import SayfaYapisi
+from ..model.sekil import Sekil
 from ..model.stil import Kenarlik, Stil, StilYama
 
 # --- eşleme tabloları -------------------------------------------------------------------------
@@ -166,7 +167,24 @@ _SAYFA_ISARETLERI = (
 )                                                       # dizi formülleri (`t="array"`) Faz 8e'den beri desteklenir: taşan formül olur
 
 
-_SEKIL_RE = re.compile(rb"<(?:xdr:)?(?:sp|grpSp|cxnSp)[ >]")
+# T11: hazır geometrili şekiller (`xdr:sp` + `prstGeom`) okunup yazılır; korunamayanlar: grup, bağlayıcı, serbest
+# çizim (`custGeom`), SmartArt (diyagram). Şekillerde gölge/gradyan/döndürme/resim dolgusu kaydedince düşer.
+_SEKIL_RE = re.compile(rb"<(?:xdr:)?(?:grpSp|cxnSp)[ >]|<a:custGeom[ >]|/drawingml/2006/diagram")
+_SEKIL_BICIM_RE = re.compile(rb"<a:gradFill|<a:outerShdw|<a:innerShdw|<a:prstShdw|<a:scene3d|<a:sp3d|"
+                             rb"<a:xfrm[^>]*\b(?:rot=\"-?[1-9]|flipH=\"(?:1|true)|flipV=\"(?:1|true))")
+
+
+_SP_RE = re.compile(rb"<(?:xdr:)?sp[ >].*?</(?:xdr:)?sp>|<(?:xdr:)?sp\s*/>", re.S)
+
+
+def _sekil_bicimi_var(xml: bytes) -> bool:
+    """Çizimdeki bir `xdr:sp`'de Tabcel'in korumadığı biçim (gölge, gradyan, 3B, döndürme/çevirme) var mı."""
+    return any(_SEKIL_BICIM_RE.search(m.group(0)) for m in _SP_RE.finditer(xml))
+
+
+def _okunamayan_sekil_var(xml: bytes) -> bool:
+    """Grup/bağlayıcı/serbest çizim/SmartArt ya da hazır geometrisi (`prstGeom`) olmayan şekil var mı."""
+    return bool(_SEKIL_RE.search(xml)) or any(b"prstGeom" not in m.group(0) for m in _SP_RE.finditer(xml))
 
 
 def _nesne_sayilari(yol: str):
@@ -197,8 +215,12 @@ def tara(yol: str) -> Rapor:
                     if rx.search(ad):
                         bulunan[ne] = kayip
             for ad in adlar:
-                if re.match(r"^xl/drawings/drawing\d+\.xml$", ad) and _SEKIL_RE.search(z.read(ad)):
-                    bulunan["şekil/SmartArt"] = True      # grafik ve resim artık korunur; şekiller korunmaz
+                if re.match(r"^xl/drawings/drawing\d+\.xml$", ad):
+                    cizim = z.read(ad)
+                    if _okunamayan_sekil_var(cizim):
+                        bulunan["okunamayan şekil (grup, bağlayıcı, serbest çizim ya da SmartArt)"] = True
+                    if _sekil_bicimi_var(cizim):
+                        bulunan["şekillerde gölge, gradyan, 3B ya da döndürme"] = True
                 if re.match(r"^xl/worksheets/sheet\d+\.xml$", ad):
                     xml = z.read(ad)
                     for isaret, ne in _SAYFA_ISARETLERI:
@@ -643,6 +665,7 @@ def kaydet(kitap: CalismaKitabi, yol: str, parola: Optional[str] = None) -> Rapo
         else:
             nesne._style = copy(dizi)
 
+    sekilli = []                                     # şekli olan sayfalar: (ad, Sayfa, yazılan grafik/resim kimlikleri)
     for sayfa in kitap.sayfalar:
         ws = wb.create_sheet(sayfa.ad)
         if sayfa.sekme_rengi:
@@ -691,11 +714,13 @@ def kaydet(kitap: CalismaKitabi, yol: str, parola: Optional[str] = None) -> Rapo
             cd.min, cd.max = c1, c2
             uygula(cd, b[0])
             if b[1] is not None:
-                cd.width = olcu.px_karakter(b[1])
+                cd.width = olcu.px_dosya_genisligi(b[1])          # Excel'de aynı px görünsün (dolgu dahil genişlik)
             elif b[2]:
-                cd.width = olcu.px_karakter(Sayfa.VARSAYILAN_SUTUN_GENISLIGI)
+                cd.width = olcu.px_dosya_genisligi(sayfa.varsayilan_genislik)
             if b[2]:
                 cd.hidden = True
+        if sayfa.varsayilan_genislik != Sayfa.VARSAYILAN_SUTUN_GENISLIGI:
+            ws.sheet_format.defaultColWidth = olcu.px_dosya_genisligi(sayfa.varsayilan_genislik)
         for r, px in sayfa.satir_yukseklik.items():
             ws.row_dimensions[r].height = olcu.px_punto(px)
         for r in sayfa.gizli_satir:
@@ -717,6 +742,8 @@ def kaydet(kitap: CalismaKitabi, yol: str, parola: Optional[str] = None) -> Rapo
             g_yok, r_yok = xlsx_grafik.nesneleri_yaz(ws, sayfa, kitap)
             sayac["grafik_yok"] = sayac.get("grafik_yok", 0) + g_yok
             sayac["resim_yok"] = sayac.get("resim_yok", 0) + r_yok
+            if any(isinstance(n, Sekil) for n in sayfa.nesneler):     # T11: kayıttan sonra paket son işlemi
+                sekilli.append((ws.title, sayfa, getattr(ws, "_tabcel_yazilan", ([], []))))
 
     xlsx_grafik.im_yaz(wb)
     _yoksay_yaz(wb, kitap)
@@ -742,13 +769,17 @@ def kaydet(kitap: CalismaKitabi, yol: str, parola: Optional[str] = None) -> Rapo
         rapor.ekle(f"{sayac['sonsuz']} hücredeki sonsuz/geçersiz sayı #SAYI! olarak yazıldı.")
     gecici = f"{yol}.{os.getpid()}.tmp"
     try:
-        if parola:
+        if parola or sekilli:
             tampon = io.BytesIO()
             wb.save(tampon)
             paket = tampon.getvalue()
-            veri = sifreleme.sifrele(paket, parola)
-            if not sifreleme.dogrula(veri, parola, paket):
-                raise XlsxHatasi(sifreleme.DOGRULAMA_BASARISIZ)
+            if sekilli:                                  # şekiller openpyxl'den sonra çizim parçalarına eklenir
+                paket = xlsx_sekil.sekilleri_yaz(paket, sekilli)
+            veri = paket
+            if parola:
+                veri = sifreleme.sifrele(paket, parola)
+                if not sifreleme.dogrula(veri, parola, paket):
+                    raise XlsxHatasi(sifreleme.DOGRULAMA_BASARISIZ)
             with open(gecici, "wb") as h:
                 h.write(veri)
         else:
@@ -1407,6 +1438,12 @@ def _ac(yol, parola: Optional[str] = None) -> "tuple[CalismaKitabi, Rapor]":
                 s.satir_yukseklik[r] = olcu.yukseklik_sinirla(olcu.punto_px(rd.height))
             if rd.hidden:
                 s.gizli_satir.add(r)
+        vg = getattr(ws.sheet_format, "defaultColWidth", None)
+        if vg:                                                # sayfanın varsayılan sütun genişliği (dolgu dahil)
+            try:
+                s.varsayilan_genislik = olcu.genislik_sinirla(olcu.dosya_genisligi_px(float(vg)))
+            except (TypeError, ValueError):
+                pass
         for harf, cd in ws.column_dimensions.items():
             try:
                 c1 = cd.min or column_index_from_string(harf)
@@ -1418,7 +1455,7 @@ def _ac(yol, parola: Optional[str] = None) -> "tuple[CalismaKitabi, Rapor]":
                 if kim:
                     sutun_st[c] = kim
                 if cd.width is not None and cd.width != 13:       # 13: openpyxl'in genişliksiz `<col>` varsayılanı
-                    s.sutun_genislik[c] = olcu.genislik_sinirla(olcu.karakter_px(cd.width))
+                    s.sutun_genislik[c] = olcu.genislik_sinirla(olcu.dosya_genisligi_px(cd.width))
                 if cd.hidden:
                     s.gizli_sutun.add(c)
         s.bicim_yaz(stiller, satir_st, sutun_st)
@@ -1453,6 +1490,13 @@ def _ac(yol, parola: Optional[str] = None) -> "tuple[CalismaKitabi, Rapor]":
             s.sekme_rengi = _renk_oku(tab, tema)
         for i, n in enumerate(xlsx_grafik.nesneleri_oku(ws, s, kitap)):
             nesne_toplam[i] += n
+    # T11: openpyxl'in okumadığı şekiller ve kamera (alternatif içerik) resimleri; nesneler çizimdeki z sırasına dizilir
+    cizimler = xlsx_sekil.cizimleri_oku(yol, {ws.title: s for ws, s in sayfalar}, tema)
+    for ws, s in sayfalar:
+        cizim = cizimler.get(ws.title)
+        if cizim is not None:
+            _, eklenen_resim = xlsx_sekil.sayfaya_ekle(cizim, s)
+            nesne_toplam[1] += eklenen_resim
     _adlari_oku(wb, kitap, sayfalar, rapor)
     if sablon_ws is not None and sablon_ws not in [w for w, _ in sayfalar]:
         _sablon_oku(sablon_ws, kitap, rapor)

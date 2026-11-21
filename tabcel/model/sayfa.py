@@ -75,6 +75,8 @@ class Sayfa:
         self.kimlik: int = 0                         # kitapta benzersiz, yeniden adlandırma/taşımayla değişmez
         self._hucreler: Dict[Anahtar, Hucre] = {}
         self.sutun_genislik: Dict[int, int] = {}
+        # T11: genişliği verilmemiş sütunların px'i (.xlsx `sheetFormatPr defaultColWidth`; ör. 8,855 → 62 px)
+        self.varsayilan_genislik: int = self.VARSAYILAN_SUTUN_GENISLIGI
         self.satir_yukseklik: Dict[int, int] = {}
         self.gizli_sutun: Set[int] = set()
         self.gizli_satir: Set[int] = set()
@@ -487,7 +489,7 @@ class Sayfa:
         """Görünen genişlik; gizli sütun için 0 (özgün genişlik saklı kalır)."""
         if sutun in self.gizli_sutun:
             return 0
-        return self.sutun_genislik.get(sutun, self.VARSAYILAN_SUTUN_GENISLIGI)
+        return self.sutun_genislik.get(sutun, self.varsayilan_genislik)
 
     def yukseklik(self, satir: int) -> int:
         if satir in self.gizli_satir:

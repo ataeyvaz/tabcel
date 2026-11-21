@@ -19,7 +19,9 @@ from ..model.deger import Hata
 from ..model.grafik import Grafik, Resim
 from ..model.grafik_verisi import grafik_verisi
 from .grafik_boyayici import grafik_ciz
+from .sekil_boyayici import sekil_ciz
 from ..model.sayfa import Sayfa
+from ..model.sekil import Sekil, tasma
 from ..model.sayfa_yapisi import SayfaYapisi
 from ..model.sayfalama import SayfaDilimi, sayfala
 
@@ -166,7 +168,11 @@ class SayfaCizici:
                 y = ys[ilk_r] + self._konum(0, k.satir) - self._konum(0, ilk_r) + k.dy
                 kes_ust, kes_alt = baslik_y, toplam_y
             w, h = n.boyut
-            kes = QRectF(0, kes_ust, toplam_g, kes_alt - kes_ust).intersected(QRectF(x, y, w, h))
+            sol = ust = sag = alt = 0
+            if isinstance(n, Sekil):                       # belirtme çizgisinin ucu kutu dışına taşar
+                sol, ust, sag, alt = (t + 2 for t in tasma(n))
+            kes = QRectF(0, kes_ust, toplam_g, kes_alt - kes_ust).intersected(
+                QRectF(x - sol, y - ust, w + sol + sag, h + ust + alt))
             if kes.isEmpty():
                 continue
             p.save()
@@ -181,6 +187,8 @@ class SayfaCizici:
                     p.translate(x, y)
                     p.fillRect(QRectF(0, 0, w, h), Qt.white)
                     grafik_ciz(p, grafik_verisi(s.kitap, n), n, (w, h), olcek=1.0, aile=self.taban.family())
+                elif isinstance(n, Sekil):
+                    sekil_ciz(p, n, x, y, w, h, 1.0)
             finally:
                 p.restore()
 
