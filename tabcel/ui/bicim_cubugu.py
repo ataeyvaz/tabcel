@@ -323,8 +323,15 @@ class BicimCubugu(SeritSayfasi):
                 d.setChecked(s.yatay == ad)
             for ad, d in self.dikey.items():
                 d.setChecked(s.dikey == ad)
-            self.yazi_tipi.setCurrentFont(QFont(s.yazi_tipi or self.font().family()))
+            self.yazi_tipi.setCurrentFont(QFont(s.yazi_tipi or _hucre_ailesi(self)))
             self.boyut.setEditText(f"{bi.etkin_boyut(s):g}")
             self.sayi_bicimi.setCurrentText(bi.hazir_adi(s.sayi_bicimi))
         finally:
             self._guncelleniyor = False
+
+
+def _hucre_ailesi(w) -> str:
+    """Biçimsiz hücrenin gerçekte çizildiği yazı tipi (T12b: Calibri 11; yoksa pencere yazı tipi)."""
+    from .grid import hucre_yazi_tipi
+    f = hucre_yazi_tipi()
+    return f.family() if f is not None else w.font().family()

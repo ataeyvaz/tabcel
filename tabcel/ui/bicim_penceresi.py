@@ -247,7 +247,7 @@ class BicimPenceresi(QDialog):
         f = QFormLayout(w)
         s = self._ilk
         self.yazi_tipi = QFontComboBox()
-        self.yazi_tipi.setCurrentFont(QFont(s.yazi_tipi or self.font().family()))
+        self.yazi_tipi.setCurrentFont(QFont(s.yazi_tipi or _hucre_ailesi(self)))
         self._yazi_tipi_ilk = self.yazi_tipi.currentFont().family()
         self.boyut = QComboBox()
         self.boyut.setEditable(True)
@@ -395,3 +395,10 @@ class BicimPenceresi(QDialog):
         if degisen or ic is not bi.DEGISMEDI:
             plan += bi.kenar_ayar_plani(araliklar, degisen, ic)
         return plan
+
+
+def _hucre_ailesi(w) -> str:
+    """Biçimsiz hücrenin gerçekte çizildiği yazı tipi (T12b: Calibri 11; yoksa pencere yazı tipi)."""
+    from .grid import hucre_yazi_tipi
+    f = hucre_yazi_tipi()
+    return f.family() if f is not None else w.font().family()

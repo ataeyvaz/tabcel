@@ -1079,7 +1079,7 @@ class Izgara(NesneEtkilesimi, NesneKatmani, QAbstractScrollArea):
                     kirpma = QRect(x, y, g - 1, h)
                     kutu = QRect(x + pad, y, g - 2 * pad, h)
                 else:
-                    sigan = g - 2 * pad - ind
+                    sigan = g - self._z(5) - ind          # Excel: sütun = rakamlar × 7 px + 5 px dolgu (sığma ölçütü)
                     anahtar = (v, kod, sigan)
                     ek = fe.sayilar.get(anahtar)
                     if ek is None:
