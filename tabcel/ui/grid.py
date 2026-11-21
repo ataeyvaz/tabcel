@@ -42,7 +42,7 @@ from ..model.bicim_islem import boyaci_stilleri
 from ..model.sayfa import Hucre, Sayfa
 from . import theme
 from .grid_nesne_etkilesim import NesneEtkilesimi
-from .doner_metin import doner_metin_ciz
+from .doner_metin import doner_metin_ciz, zengin_metin_ciz
 from .grid_nesneler import NesneKatmani
 from .renkli import renkli_ciz
 
@@ -954,6 +954,7 @@ class Izgara(NesneEtkilesimi, NesneKatmani, QAbstractScrollArea):
         cubuklar = []
         self._cubuklar = cubuklar
         varsayilan_fe = self._font_girdisi(0, VARSAYILAN)
+        zengin_al = sayfa.zengin_metin if sayfa.zengin else None     # T12d: parça biçimli metin (yoksa tek denetim)
         girinti_px = self._z(9)
         x1, x2 = kirp_x if kirp_x else (None, None)
         sol, sag, orta = Qt.AlignLeft, Qt.AlignRight, Qt.AlignHCenter
@@ -1027,6 +1028,10 @@ class Izgara(NesneEtkilesimi, NesneKatmani, QAbstractScrollArea):
                     kw = g - 2 * pad - (ind if bayrak != orta else 0)
                     kx = x + pad + (ind if bayrak == sol else 0)
                     kutu = QRect(kx, y, max(1, kw), h)
+                    z = zengin_al(r, c) if zengin_al is not None else None
+                    if z is not None:
+                        metinler.append((QRect(x, y, g - 1, h), kutu, bayrak, z, -2, (renk, fe, stil)))
+                        continue
                     metinler.append((QRect(x, y, g - 1, h), kutu, bayrak,
                                      self._sar(fe, ham_metin, kutu.width(), bayrak), 0, (renk, fe, stil)))
                     continue
@@ -1086,6 +1091,11 @@ class Izgara(NesneEtkilesimi, NesneKatmani, QAbstractScrollArea):
                     bayrak = yatay_bayrak.get(yatay, sag) if yatay != "genel" else _HIZA_BAYRAK[hiz]
                     kirpma = QRect(x, y, g - 1, h)
                     kutu = QRect(x + pad, y, g - 2 * pad - ind, h)
+                if zengin_al is not None and isinstance(v, str):
+                    z = zengin_al(r, c)
+                    if z is not None:                    # taşma/hiza hesabı düz metinle yapıldı; çizim parçalı
+                        metinler.append((kirpma, kutu, bayrak, z, -2, (renk, fe, stil)))
+                        continue
                 metinler.append((kirpma, kutu, bayrak, metin, w, (renk, fe, stil)))
         return metinler, tasma
 
@@ -1584,6 +1594,12 @@ class Izgara(NesneEtkilesimi, NesneKatmani, QAbstractScrollArea):
             if w == -1:                                          # T12a: döndürülmüş metin
                 p.setClipRect(kirp_k.intersected(kirp))
                 doner_metin_ciz(p, QRectF(kutu), metin, stil, self._z(2))
+                p.setClipRect(kirp)
+                continue
+            if w == -2:                                          # T12d: parça biçimli (zengin) metin
+                p.setClipRect(kirp_k.intersected(kirp))
+                zengin_metin_ciz(p, QRectF(kutu), metin, fe.font, stil, bayrak, self.yakinlastirma,
+                                 renk or stil.yazi_rengi)
                 p.setClipRect(kirp)
                 continue
             if w == 0 and isinstance(metin, _Sar):               # kaydırılmış metin: satır satır

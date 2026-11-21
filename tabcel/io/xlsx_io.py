@@ -43,7 +43,7 @@ from openpyxl.utils.datetime import to_excel
 
 from .. import APP_NAME
 from ..formul import ceviri
-from . import sifreleme, xlsx_grafik, xlsx_hizli, xlsx_kayip, xlsx_sekil
+from . import sifreleme, xlsx_grafik, xlsx_hizli, xlsx_kayip, xlsx_sekil, xlsx_zengin
 from ..formul.sozcuk import FormulHatasi
 from ..model import olcu
 from ..model.ad import AdHatasi, TanimliAd, ad_dogrula
@@ -694,6 +694,9 @@ def kaydet(kitap: CalismaKitabi, yol: str, parola: Optional[str] = None) -> Rapo
                                         f"{get_column_letter(alan.son_sutun)}{alan.son_satir}", deger)
                 sayac["tasma"] = sayac.get("tasma", 0) + 1
             if isinstance(h.deger, str) and h.formul is None:
+                z = sayfa.zengin_metin(r, c) if sayfa.zengin else None
+                if z is not None:                        # T12d: parça biçimli metin
+                    hc.value = xlsx_zengin.openpyxl_degeri(z)
                 hc.data_type = "s"           # '=' ile başlayan düz metin formül sanılmasın
         for (r, c), k in sayfa._stil.items():
             if k:
@@ -1530,6 +1533,9 @@ def _ac(yol, parola: Optional[str] = None) -> "tuple[CalismaKitabi, Rapor]":
         if cizim is not None:
             _, eklenen_resim = xlsx_sekil.sayfaya_ekle(cizim, s)
             nesne_toplam[1] += eklenen_resim
+    zengin = xlsx_zengin.zengin_hucreler(yol, tema)           # T12d: hücre içi parça biçimleri
+    for ws, s in sayfalar:
+        s.zengin = dict(zengin.get(ws.title, {}))
     _adlari_oku(wb, kitap, sayfalar, rapor)
     if sablon_ws is not None and sablon_ws not in [w for w, _ in sayfalar]:
         _sablon_oku(sablon_ws, kitap, rapor)

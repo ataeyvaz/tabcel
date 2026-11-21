@@ -268,7 +268,13 @@ class SayfaCizici:
         p.setClipRect(klip)
         p.setFont(yazi)
         p.setPen(QColor(st.yazi_rengi or "#000000"))
-        p.drawText(alan.adjusted(0, 1, 0, -1), int(bayrak), metin)
+        z = s.zengin_metin(r, c) if s.zengin else None
+        if z is not None:                                  # T12d: parça biçimli metin (ızgarayla ortak çizim)
+            from .doner_metin import zengin_metin_ciz
+            yatay_b = Qt.AlignmentFlag(int(bayrak) & int(Qt.AlignHorizontal_Mask))
+            zengin_metin_ciz(p, alan.adjusted(0, 1, 0, -1), z, yazi, st, yatay_b, 1.0, st.yazi_rengi or "#000000")
+        else:
+            p.drawText(alan.adjusted(0, 1, 0, -1), int(bayrak), metin)
         p.restore()
 
     def _cubuk(self, p, cubuk, kutu: QRectF) -> None:

@@ -102,6 +102,9 @@ class Sayfa:
         # Faz 5 ek verileri (faz5_tasarim.md §1.3): değişmez nesneler; tür modülleri 5e–5h'de gelir.
         # Dogrulama/KosulluKural `araliklar` (Aralik demeti), Filtre `aralik` + `kosullar` {sütun: koşul} taşır
         self.notlar: Dict[Anahtar, Any] = {}
+        # T12d zengin metin: hücre → `MetinParcasi` demeti (parça biçimleri). Yalnız parçaların birleşimi hücrenin
+        # düz metin değerine eşitken geçerlidir (`zengin_metin`); hücre değişince kendiliğinden geçersiz olur
+        self.zengin: Dict[Anahtar, tuple] = {}
         self.dogrulamalar: List[Any] = []
         self.kosullu: List[Any] = []                # liste sırası = öncelik (0 en yüksek)
         self.filtre: Optional[Any] = None           # sayfa başına en çok bir otomatik filtre
@@ -113,6 +116,17 @@ class Sayfa:
     # --- okuma / yazma ---
     def hucre(self, satir: int, sutun: int) -> Optional[Hucre]:
         return self._hucreler.get((satir, sutun))
+
+    def zengin_metin(self, satir: int, sutun: int) -> Optional[tuple]:
+        """T12d: hücrenin geçerli zengin metin parçaları (parçalar hücrenin düz metniyle aynıysa), yoksa None."""
+        z = self.zengin.get((satir, sutun)) if self.zengin else None
+        if z is None:
+            return None
+        h = self._hucreler.get((satir, sutun))
+        if h is None or h.formul is not None or not isinstance(h.deger, str) or \
+                "".join(p.metin for p in z) != h.deger:
+            return None
+        return z
 
     def deger(self, satir: int, sutun: int) -> Deger:
         """Hücrenin GÖRÜNEN değeri: sabit girdi ya da formülün hesaplanmış sonucu (yoksa None)."""
@@ -785,6 +799,13 @@ class Sayfa:
         aralığı kayar (başlık satırı silinirse filtre kalkar — Excel). Formül içerikleri (doğrulama,
         koşullu biçim, adlar) burada değil `formul.kaydir.ek_duzeltmeleri`nde düzelir."""
         self.silinen_notlar = {}
+        if self.zengin:                                   # T12d: zengin metin hücreyle birlikte kayar, silinen düşer
+            yeni_z = {}
+            for anahtar, z in self.zengin.items():
+                k = self._kaydir_indeks(anahtar[eksen], nerede, fark, sinir)
+                if k is not None:
+                    yeni_z[(k, anahtar[1]) if eksen == 0 else (anahtar[0], k)] = z
+            self.zengin = yeni_z
         if self.notlar:
             yeni = {}
             for anahtar, n in self.notlar.items():

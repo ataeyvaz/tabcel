@@ -137,3 +137,57 @@ def test_sayfa_yakinlastirma_ve_gorunum_gidis_donus(app, tmp_path):
     wb2 = load_workbook(str(tmp_path / "z2.xlsx"))
     assert wb2.worksheets[0].sheet_view.zoomScale == 130 and wb2.worksheets[0].sheet_view.view == "pageBreakPreview"
     assert wb2.worksheets[1].sheet_view.zoomScale == 154 and wb2.worksheets[1].sheet_view.view in (None, "normal")
+
+
+# ------------------------------------------------------------------ T12d zengin metin
+def _zengin_dosya(yol):
+    from openpyxl.cell.rich_text import CellRichText, TextBlock
+    from openpyxl.cell.text import InlineFont
+    wb = Workbook()
+    ws = wb.active
+    ws["A1"] = CellRichText(['buraya "', TextBlock(InlineFont(b=True, color="FF0000", sz=14), "0"), '" yazın'])
+    ws["A2"] = "düz"
+    ws.column_dimensions["A"].width = 40
+    wb.save(yol)
+    return yol
+
+
+def test_zengin_metin_okunur_yazilir(tmp_path):
+    k, _ = xlsx_io.ac(_zengin_dosya(str(tmp_path / "z.xlsx")))
+    s = k.sayfalar[0]
+    assert s.deger(1, 1) == 'buraya "0" yazın' and s.zengin_metin(2, 1) is None
+    z = s.zengin_metin(1, 1)
+    assert [p.metin for p in z] == ['buraya "', "0", '" yazın'] and z[1].kalin and z[1].renk == "FF0000"
+    assert z[1].boyut == 14
+    xlsx_io.kaydet(k, str(tmp_path / "z2.xlsx"))
+    v = load_workbook(str(tmp_path / "z2.xlsx"), rich_text=True).active["A1"].value
+    assert type(v).__name__ == "CellRichText" and v[1].font.b and v[1].text == "0"
+    s.ata(1, 1, Hucre("yeni metin"))                                # değer değişince parçalar geçersiz
+    assert s.zengin_metin(1, 1) is None
+    xlsx_io.kaydet(k, str(tmp_path / "z3.xlsx"))
+    assert load_workbook(str(tmp_path / "z3.xlsx"), rich_text=True).active["A1"].value == "yeni metin"
+
+
+def test_zengin_metin_satir_eklemede_kayar(tmp_path):
+    k, _ = xlsx_io.ac(_zengin_dosya(str(tmp_path / "z.xlsx")))
+    s = k.sayfalar[0]
+    s.satir_ekle(1)
+    assert s.zengin_metin(2, 1) is not None and s.zengin_metin(1, 1) is None
+
+
+def test_zengin_metin_izgarada_kirmizi_kalin_parca(app, tmp_path):
+    from tabcel.ui.window import Pencere
+    k, _ = xlsx_io.ac(_zengin_dosya(str(tmp_path / "z.xlsx")))
+    p = Pencere(k)
+    p.resize(900, 500)
+    p.show()
+    from PySide6.QtWidgets import QApplication
+    QApplication.processEvents()
+    g = p.izgara()
+    r = g.hucre_dikdortgeni(1, 1)
+    img = g.viewport().grab().toImage()
+    kirmizi = sum(1 for x in range(r.left(), r.right()) for y in range(r.top(), r.bottom())
+                  if (lambda c: c.red() > 200 and c.green() < 80 and c.blue() < 80)(img.pixelColor(x, y)))
+    assert kirmizi > 5                                               # yalnız "0" parçası kırmızı çizildi
+    p.degisti_mi = lambda: False
+    p.close()

@@ -32,6 +32,7 @@ class MetinParcasi:
     alti_cizili: bool = False
     renk: Optional[str] = None          # RRGGBB; None = şeklin varsayılan yazı rengi
     boyut: Optional[float] = None       # pt; None = 11
+    yazi_tipi: Optional[str] = None     # T12d (hücre zengin metni): parçanın yazı tipi; None = hücrenin
 
 
 @dataclass(frozen=True)

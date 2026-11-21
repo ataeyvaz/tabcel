@@ -48,3 +48,53 @@ def doner_metin_ciz(p: QPainter, kutu: QRectF, metin: str, stil, pay: float = 2.
         p.drawText(QRectF(-fw / 2 + pay, -fh / 2 + pay, fw - 2 * pay, fh - 2 * pay), hb | vb | sar, metin)
     finally:
         p.restore()
+
+
+def zengin_metin_ciz(p: QPainter, kutu: QRectF, parcalar, temel_yazi, stil, bayrak, olcek: float = 1.0,
+                     varsayilan_renk=None) -> None:
+    """T12d: parça biçimli hücre metni. `temel_yazi`: hücrenin (yakınlaştırılmış) yazı tipi; parçada olmayan biçim
+    hücreden gelir. Metni kaydır açıksa `kutu` genişliğinde sarılır; yatay hiza `bayrak`, dikey hiza `stil.dikey`."""
+    from html import escape
+    from PySide6.QtGui import QAbstractTextDocumentLayout, QColor, QPalette, QTextDocument, QTextOption
+    if not parcalar:
+        return
+    belge = QTextDocument()
+    belge.setDocumentMargin(0)
+    belge.setDefaultFont(temel_yazi)
+    secenek = QTextOption()
+    secenek.setWrapMode(QTextOption.WrapAtWordBoundaryOrAnywhere if stil.kaydir else QTextOption.NoWrap)
+    belge.setDefaultTextOption(secenek)
+    hiza = {Qt.AlignRight: "right", Qt.AlignHCenter: "center"}.get(bayrak, "left")
+    span = []
+    for pr in parcalar:
+        css = []
+        if pr.kalin:
+            css.append("font-weight:bold")
+        if pr.italik:
+            css.append("font-style:italic")
+        if pr.alti_cizili:
+            css.append("text-decoration:underline")
+        if pr.renk:
+            css.append(f"color:#{pr.renk}")
+        if pr.boyut:
+            css.append(f"font-size:{pr.boyut * olcek:.2f}pt")
+        if pr.yazi_tipi:
+            css.append(f"font-family:'{pr.yazi_tipi}'")
+        metin = escape(pr.metin).replace("\n", "<br/>" if stil.kaydir else " ")
+        span.append(f'<span style="{";".join(css)}">{metin}</span>' if css else metin)
+    belge.setHtml(f'<p align="{hiza}" style="margin:0">{"".join(span)}</p>')
+    if stil.kaydir:
+        belge.setTextWidth(kutu.width())
+    yuk, gen = belge.size().height(), belge.size().width()
+    dy = {"ust": 0.0, "orta": (kutu.height() - yuk) / 2}.get(stil.dikey, kutu.height() - yuk - 1)
+    dx = 0.0
+    if not stil.kaydir:                                   # sarılmıyor: hiza kutu içinde elle
+        dx = {"right": kutu.width() - gen, "center": (kutu.width() - gen) / 2}.get(hiza, 0.0)
+    p.save()
+    try:
+        p.translate(kutu.left() + dx, kutu.top() + dy)
+        baglam = QAbstractTextDocumentLayout.PaintContext()
+        baglam.palette.setColor(QPalette.Text, QColor(varsayilan_renk) if varsayilan_renk else p.pen().color())
+        belge.documentLayout().draw(p, baglam)
+    finally:
+        p.restore()
