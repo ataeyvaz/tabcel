@@ -191,3 +191,101 @@ def test_zengin_metin_izgarada_kirmizi_kalin_parca(app, tmp_path):
     assert kirmizi > 5                                               # yalnız "0" parçası kırmızı çizildi
     p.degisti_mi = lambda: False
     p.close()
+
+
+# ------------------------------------------------------------------ T12e üst/alt bilgi ve resmi, dizili açıklamalar
+def _ust_bilgili_dosya(yol, resimli=True, yanitli=False):
+    """Excel'in yazdığı biçim: `&C&G` üst bilgi + legacyDrawingHF (VML + logo PNG); isteğe bağlı dizili açıklama."""
+    import io
+    import zipfile
+    from PIL import Image
+    wb = Workbook()
+    ws = wb.active
+    ws["A1"] = "rapor"
+    ws.oddFooter.right.text = "Sayfa &P"
+    wb.save(yol)
+    png = io.BytesIO()
+    Image.new("RGB", (30, 10), (200, 0, 0)).save(png, "PNG")
+    vml = (b'<xml xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">'
+           b'<v:shape id="CH" o:spid="_x0000_s1025" type="#_x0000_t75" style="width:30pt;height:10pt">'
+           b'<v:imagedata o:relid="rId1" o:title="logo"/></v:shape></xml>')
+    gecici = yol + ".z"
+    with zipfile.ZipFile(yol) as z, zipfile.ZipFile(gecici, "w") as o:
+        for ad in z.namelist():
+            v = z.read(ad)
+            if ad == "xl/worksheets/sheet1.xml":
+                v = v.replace(b"<oddFooter>", b"<oddHeader>&amp;C&amp;G</oddHeader><oddFooter>")
+                if resimli:
+                    v = v.replace(b"</worksheet>", b'<legacyDrawingHF xmlns:r="http://schemas.openxmlformats.org/'
+                                  b'officeDocument/2006/relationships" r:id="rIdHF"/></worksheet>')
+            if ad == "[Content_Types].xml" and resimli:
+                v = v.replace(b"<Override", b'<Default Extension="vml" ContentType="application/vnd.'
+                              b'openxmlformats-officedocument.vmlDrawing"/><Default Extension="png" '
+                              b'ContentType="image/png"/><Override', 1)
+            o.writestr(ad, v)
+        if resimli:
+            o.writestr("xl/worksheets/_rels/sheet1.xml.rels",
+                       '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                       '<Relationship Id="rIdHF" Type="http://schemas.openxmlformats.org/officeDocument/2006/'
+                       'relationships/vmlDrawing" Target="../drawings/vmlDrawing9.vml"/></Relationships>')
+            o.writestr("xl/drawings/vmlDrawing9.vml", vml)
+            o.writestr("xl/drawings/_rels/vmlDrawing9.vml.rels",
+                       '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                       '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/'
+                       'relationships/image" Target="../media/logo9.png"/></Relationships>')
+            o.writestr("xl/media/logo9.png", png.getvalue())
+        if yanitli:
+            o.writestr("xl/threadedComments/threadedComment1.xml",
+                       '<ThreadedComments><threadedComment ref="A1" id="{1}"><text>soru</text></threadedComment>'
+                       '<threadedComment ref="A1" id="{2}" parentId="{1}"><text>yanıt</text></threadedComment>'
+                       '</ThreadedComments>')
+    os.replace(gecici, yol)
+    return yol
+
+
+def test_ust_alt_bilgi_ve_logosu_korunur(tmp_path):
+    import zipfile
+    k, rapor = xlsx_io.ac(_ust_bilgili_dosya(str(tmp_path / "u.xlsx")))
+    assert not any("üst/alt" in u for u in rapor.uyarilar) and k.sayfalar[0].ham_ust_alt
+    yol2 = str(tmp_path / "u2.xlsx")
+    xlsx_io.kaydet(k, yol2)
+    ws = load_workbook(yol2).active
+    assert ws.oddHeader.center.text == "&G" and "&P" in ws.oddFooter.right.text
+    with zipfile.ZipFile(yol2) as z:
+        assert z.testzip() is None
+        sx = z.read("xl/worksheets/sheet1.xml")
+        assert sx.index(b"<headerFooter") < sx.index(b"<legacyDrawingHF")
+        vml = [a for a in z.namelist() if a.startswith("xl/drawings/tabcelUstAlt") and a.endswith(".vml")]
+        assert vml and b'o:relid="rId1"' in z.read(vml[0])
+        assert any(a.startswith("xl/media/tabcelUstAlt") for a in z.namelist())
+    k3, _ = xlsx_io.ac(yol2)                                           # ikinci gidiş-dönüş de korur
+    assert k3.sayfalar[0].ham_ust_alt and k3.sayfalar[0].ham_ust_alt["medya"]
+
+
+def test_dizili_aciklama_uyarisi_yalniz_yanit_varsa(tmp_path):
+    _, r = xlsx_io.ac(_ust_bilgili_dosya(str(tmp_path / "a.xlsx"), resimli=False))
+    assert not any("dizili" in u for u in r.uyarilar)
+    _, r = xlsx_io.ac(_ust_bilgili_dosya(str(tmp_path / "b.xlsx"), resimli=False, yanitli=True))
+    assert any("yanıt" in u for u in r.uyarilar)
+
+
+def test_kvkk_temizleyici_sekil_metnini_ve_ust_bilgiyi_temizler(tmp_path):
+    """Şekil metnindeki kişisel veri taranır ve temiz kopyada maskelenir; ham üst/alt bilgi temiz kopyaya taşınmaz."""
+    from tabcel.io import temiz_dosya
+    from tabcel.model import temizle
+    from tabcel.model.grafik import Konum
+    from tabcel.model.sekil import MetinParcasi, Paragraf, Sekil
+    eposta = "ornek.kisi@ornek-alan.com"                       # sentetik (kural 19)
+    yol = _ust_bilgili_dosya(str(tmp_path / "k.xlsx"))
+    k, _ = xlsx_io.ac(yol)
+    k.sayfalar[0].nesne_ekle(Sekil(konum=Konum(3, 2), paragraflar=(Paragraf((MetinParcasi(
+        f"İletişim: {eposta}", kalin=True),)),)))
+    kayitlar = temizle.Tarayici(k).tara()
+    assert [x for x in kayitlar if x.yer.ayrinti == "Şekil metni"]   # şekil metnindeki e-posta bulundu
+    tk = temizle.temiz_kopya(k, kayitlar, temizle.Plan(), motor_kur=False)
+    sk = next(n for n in tk.kitap.sayfalar[0].nesneler if isinstance(n, Sekil))
+    assert eposta not in sk.metin and sk.paragraflar[0].parcalar[0].kalin
+    assert all(s.ham_ust_alt is None for s in tk.kitap.sayfalar)
+    hedef = str(tmp_path / "k_temiz.xlsx")
+    temiz_dosya.temiz_yaz(tk, hedef, yol)
+    assert load_workbook(hedef).active.oddHeader.center.text in (None, "")

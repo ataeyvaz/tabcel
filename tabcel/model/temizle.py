@@ -205,6 +205,12 @@ class Tarayici:
                 if type(nesne).__name__ == "Resim":
                     self.resim_sayisi += 1
                     continue
+                if type(nesne).__name__ == "Sekil":           # T11/T12e: şekil metni (belirtme çizgisi) de taranır
+                    t = nesne.metin
+                    if t.strip():
+                        yer = Yer(GRAFIK, sayfa.kimlik, "", "Şekil metni", (nesne.kimlik, "sekil_metin", 0), gizli_sayfa)
+                        yield from self._ekle(yer, t, sayfa.ad, kimlik.tara_metin(t))
+                    continue
                 for alan in ("baslik", "x_baslik", "y_baslik"):
                     t = getattr(nesne, alan, None)
                     if t:
@@ -402,6 +408,10 @@ def temiz_kopya(kitap: CalismaKitabi, kayitlar: List[Kayit], plan: Plan, motor_k
             kimlik_, alan, sira = anahtar[2]
             nesne = sayfa.nesne(kimlik_)
             yeni_metin = _yeni_metin(grup, plan)
+            if alan == "sekil_metin":                       # şekil: metin değişir, ilk parçanın biçimi korunur
+                sayfa.nesne_degistir(nesne.metin_ata(yeni_metin))
+                degisen += 1
+                continue
             if alan == "seri":
                 seriler = list(nesne.seriler)
                 seriler[sira] = dataclasses.replace(seriler[sira], ad=yeni_metin or None)
@@ -446,6 +456,8 @@ def temiz_kopya(kitap: CalismaKitabi, kayitlar: List[Kayit], plan: Plan, motor_k
                 yeni = f"Sayfa{i}"
             kopya.yeniden_adlandir(sayfa, yeni)
         degisen += 1
+    for s in kopya.sayfalar:                                # T12e: ham üst/alt bilgi (ve logosu) temiz kopyaya taşınmaz
+        s.ham_ust_alt = None
     if kopya.sablon is not None:
         kopya.sablon.uretici = ""                           # üretici/sürüm bilgisi paylaşılan kopyaya yazılmaz
     kopya.sablon_ham = None                                  # okunamayan şablon bilgisi temizlenemez → kopyaya taşınmaz

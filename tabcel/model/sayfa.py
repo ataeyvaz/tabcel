@@ -95,6 +95,8 @@ class Sayfa:
         # T12c: Excel `sheetView` — sayfanın yakınlaştırması (%) ve görünüm türü (normal / pageBreakPreview /
         # pageLayout); okunur, ızgara açılırken uygulanır, kayıtta korunur (geri al yığınına girmez)
         self.yakinlastirma: int = 100
+        # T12e: Tabcel'in modellemediği üst/alt bilgi (ve resmi) — dosyadan ham okunur, kayıtta aynen geri konur
+        self.ham_ust_alt: Optional[dict] = None
         self.gorunum_turu: str = "normal"
         self.sayfa_yapisi = SayfaYapisi()           # yazdırma ayarları (Faz 4 / 4d)
         self.birlesimler: List[Aralik] = []        # birleştirilmiş hücre aralıkları (çakışmaz, ≥ 2 hücre)

@@ -195,8 +195,9 @@ def test_tablo_koprul_gruplama_ustbilgi_koruma_uyarilir(tmp_path):
     wb.save(yol)
     _, rapor = xlsx_io.ac(yol)
     metin = " ".join(rapor.uyarilar)
-    for ne in ("Excel tablosu", "köprü", "gruplama", "üst/alt bilgi", "sayfa koruması"):
+    for ne in ("Excel tablosu", "köprü", "gruplama", "sayfa koruması"):
         assert ne in metin, (ne, metin)
+    assert "üst/alt bilgi" not in metin                       # T12e: üst/alt bilgi artık kayıtta korunur (ham aktarım)
     assert rapor.veri_kaybi
 
 

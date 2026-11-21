@@ -43,7 +43,7 @@ from openpyxl.utils.datetime import to_excel
 
 from .. import APP_NAME
 from ..formul import ceviri
-from . import sifreleme, xlsx_grafik, xlsx_hizli, xlsx_kayip, xlsx_sekil, xlsx_zengin
+from . import sifreleme, xlsx_grafik, xlsx_hizli, xlsx_kayip, xlsx_ham, xlsx_sekil, xlsx_zengin
 from ..formul.sozcuk import FormulHatasi
 from ..model import olcu
 from ..model.ad import AdHatasi, TanimliAd, ad_dogrula
@@ -156,14 +156,13 @@ _TARA = (
     (re.compile(r"^xl/pivot(Tables|Cache)/"), "pivot tablo", True),
     (re.compile(r"^xl/vbaProject\.bin$"), "makro (VBA)", True),
     (re.compile(r"^xl/externalLinks/"), "dış bağlantı", True),
-    (re.compile(r"^xl/threadedComments"), "dizili açıklama (not olarak okunur, yanıtlar kaybolur)", True),
     (re.compile(r"^xl/slicers/|^xl/timelines/"), "dilimleyici", True),
     (re.compile(r"^xl/tables/"), "Excel tablosu", True),
 )
 # sayfa XML'inde aranan, openpyxl ile korunamayan/bozulan öğeler
 _SAYFA_ISARETLERI = (
     (b"<hyperlinks", "köprü"), (b"outlineLevel=", "satır/sütun gruplama"),
-    (b"<headerFooter", "üst/alt bilgi"), (b"<sheetProtection", "sayfa koruması"),
+    (b"<sheetProtection", "sayfa koruması"),   # üst/alt bilgi T12e'den beri ham aktarılır
 )                                                       # dizi formülleri (`t="array"`) Faz 8e'den beri desteklenir: taşan formül olur
 
 
@@ -215,6 +214,9 @@ def tara(yol: str) -> Rapor:
                     if rx.search(ad):
                         bulunan[ne] = kayip
             for ad in adlar:
+                # dizili açıklamalar not olarak okunur (metin korunur); yalnız YANITLAR kaybolur (T12e)
+                if re.match(r"^xl/threadedComments/", ad) and b"parentId=" in z.read(ad):
+                    bulunan["dizili açıklama yanıtı (açıklama not olarak açılır, yanıtları kaybolur)"] = True
                 if re.match(r"^xl/drawings/drawing\d+\.xml$", ad):
                     cizim = z.read(ad)
                     if _okunamayan_sekil_var(cizim):
@@ -673,6 +675,7 @@ def kaydet(kitap: CalismaKitabi, yol: str, parola: Optional[str] = None) -> Rapo
             nesne._style = copy(dizi)
 
     sekilli = []                                     # şekli olan sayfalar: (ad, Sayfa, yazılan grafik/resim kimlikleri)
+    ust_alt = [(s.ad, s.ham_ust_alt) for s in kitap.sayfalar if getattr(s, "ham_ust_alt", None)]   # T12e
     for sayfa in kitap.sayfalar:
         ws = wb.create_sheet(sayfa.ad)
         if sayfa.sekme_rengi:
@@ -791,10 +794,12 @@ def kaydet(kitap: CalismaKitabi, yol: str, parola: Optional[str] = None) -> Rapo
         rapor.ekle(f"{sayac['sonsuz']} hücredeki sonsuz/geçersiz sayı #SAYI! olarak yazıldı.")
     gecici = f"{yol}.{os.getpid()}.tmp"
     try:
-        if parola or sekilli:
+        if parola or sekilli or ust_alt:
             tampon = io.BytesIO()
             wb.save(tampon)
             paket = tampon.getvalue()
+            if ust_alt:                                  # T12e: üst/alt bilgi ve resmi ham olarak geri konur
+                paket = xlsx_ham.ust_alt_yaz(paket, ust_alt)
             if sekilli:                                  # şekiller openpyxl'den sonra çizim parçalarına eklenir
                 paket = xlsx_sekil.sekilleri_yaz(paket, sekilli)
             veri = paket
@@ -1536,6 +1541,9 @@ def _ac(yol, parola: Optional[str] = None) -> "tuple[CalismaKitabi, Rapor]":
     zengin = xlsx_zengin.zengin_hucreler(yol, tema)           # T12d: hücre içi parça biçimleri
     for ws, s in sayfalar:
         s.zengin = dict(zengin.get(ws.title, {}))
+    ust_alt = xlsx_ham.ust_alt_oku(yol)                        # T12e: üst/alt bilgi ve logosu (ham aktarım)
+    for ws, s in sayfalar:
+        s.ham_ust_alt = ust_alt.get(ws.title)
     _adlari_oku(wb, kitap, sayfalar, rapor)
     if sablon_ws is not None and sablon_ws not in [w for w, _ in sayfalar]:
         _sablon_oku(sablon_ws, kitap, rapor)

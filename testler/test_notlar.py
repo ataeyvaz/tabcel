@@ -244,7 +244,9 @@ class TestXlsx:
             z.writestr("xl/threadedComments/threadedComment1.xml", "<ThreadedComments/>")
         k, rapor = xlsx_io.ac(yol)
         assert (1, 1) in k.sayfalar[0].notlar
-        assert rapor.veri_kaybi and any("dizili" in u for u in rapor.uyarilar)
+        # T12e (2026-11-21, kullanıcı onaylı iş): yanıtsız dizili açıklama not olarak tam okunur → kayıp uyarısı yok;
+        # uyarı yalnız yanıt varsa (test_t12_uyum.test_dizili_aciklama_uyarisi_yalniz_yanit_varsa)
+        assert not any("dizili" in u for u in rapor.uyarilar)
 
     def test_notsuz_dosya_notsuz(self, tmp_path):
         k = CalismaKitabi()
