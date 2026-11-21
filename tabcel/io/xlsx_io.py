@@ -767,7 +767,7 @@ def kaydet(kitap: CalismaKitabi, yol: str, parola: Optional[str] = None) -> Rapo
             g_yok, r_yok = xlsx_grafik.nesneleri_yaz(ws, sayfa, kitap)
             sayac["grafik_yok"] = sayac.get("grafik_yok", 0) + g_yok
             sayac["resim_yok"] = sayac.get("resim_yok", 0) + r_yok
-            if any(isinstance(n, Sekil) for n in sayfa.nesneler):     # T11: kayıttan sonra paket son işlemi
+            if any(isinstance(n, Sekil) or getattr(n, "kaynak", None) for n in sayfa.nesneler):   # T11: şekil / kamera
                 sekilli.append((ws.title, sayfa, getattr(ws, "_tabcel_yazilan", ([], []))))
 
     xlsx_grafik.im_yaz(wb)

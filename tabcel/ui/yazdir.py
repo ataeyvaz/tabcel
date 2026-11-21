@@ -51,6 +51,7 @@ class SayfaCizici:
         self._yazi_onb = {}
         self._onek = ([0.0, 0.0], [0.0, 0.0])      # (satır, sütun) kümülatif ölçüler: onek[i] = 1..i-1 toplamı
         self._kosullu = KosulluHesap(sayfa) if sayfa.kosullu else None   # koşullu biçim çıktıda da görünür (Excel)
+        self.nesneleri_atla = False                  # kamera görüntüsü çizilirken (iç içe çizim olmasın)
 
     def _stil(self, r: int, c: int):
         """Hücrenin çıktıdaki stili: hücre stili + koşullu biçim yaması."""
@@ -139,7 +140,7 @@ class SayfaCizici:
                 if (r, c) in kapsanan:
                     continue
                 self._kenarlik(p, self._stil(r, c), hucre_dikdortgeni(r, c))
-        if s.nesneler:
+        if s.nesneler and not self.nesneleri_atla:
             self._nesneleri_ciz(p, dilim, ys, toplam_g, toplam_y)
         p.restore()
 
@@ -179,7 +180,12 @@ class SayfaCizici:
             p.setClipRect(kes, Qt.IntersectClip)
             try:
                 if isinstance(n, Resim):
-                    img = QImage.fromData(n.veri)
+                    img = None
+                    if n.kaynak:                            # canlı kamera resmi: kaynak aralığın şimdiki hali
+                        from .kamera import kamera_goruntusu
+                        img = kamera_goruntusu(s.kitap, s, n.kaynak, self.yukseklik, self.taban)
+                    if img is None:
+                        img = QImage.fromData(n.veri)
                     if not img.isNull():
                         p.setRenderHint(QPainter.SmoothPixmapTransform)
                         p.drawImage(QRectF(x, y, w, h), img)

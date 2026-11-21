@@ -82,6 +82,10 @@ class NesneKatmani:
             kimlik_sayfa = None                           # yapı/boyut/biçim/sayfa: her grafik olabilir
         degisen = False
         for n in self.sayfa.nesneler:
+            if isinstance(n, Resim) and n.kaynak:          # canlı kamera resmi: her içerik değişiminde yenilenir
+                self._nesne_kirli.add(n.kimlik)
+                degisen = True
+                continue
             if not isinstance(n, Grafik):
                 continue
             if aralik is not None and not grafik_aralik_kesisir(n, kimlik_sayfa, aralik):
@@ -197,7 +201,12 @@ class NesneKatmani:
         pm.setDevicePixelRatio(dpr)
         pm.fill(Qt.transparent if isinstance(n, Resim) else Qt.white)
         if isinstance(n, Resim):
-            img = self._resim_goruntusu(n)
+            img = None
+            if n.kaynak:                                  # kamera aracı: kaynak aralığın şimdiki görüntüsü
+                from .kamera import kamera_goruntusu
+                img = kamera_goruntusu(self.sayfa.kitap, self.sayfa, n.kaynak, self.yazdirma_yuksekligi, self.font())
+            if img is None:
+                img = self._resim_goruntusu(n)
             if not img.isNull():
                 p = QPainter(pm)
                 try:

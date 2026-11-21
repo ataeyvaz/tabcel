@@ -347,7 +347,10 @@ def _resim_oku(pic, capa, s, medya: Dict[str, bytes]) -> Optional[Resim]:
     if yer is None:
         return None
     nv = pic.find(f"{_X}nvPicPr/{_X}cNvPr")
-    return Resim(veri=veri, ad=nv.get("name", "") if nv is not None else "", konum=yer[0], boyut=yer[1])
+    kamera = next((e for e in pic.iter() if e.tag.endswith("}cameraTool")), None)   # Excel kamera aracı (canlı aralık)
+    kaynak = kamera.get("cellRange") if kamera is not None and kamera.get("cellRange") else None
+    return Resim(veri=veri, ad=nv.get("name", "") if nv is not None else "", konum=yer[0], boyut=yer[1],
+                 kaynak=kaynak)
 
 
 # ------------------------------------------------------------------ zip → sayfa çizimleri
@@ -594,11 +597,32 @@ def _yeni_cizim_parcasi(dosyalar: Dict[str, bytes], sayfa_yolu: str) -> str:
     return yol
 
 
+_MC_NS = "http://schemas.openxmlformats.org/markup-compatibility/2006"
+_A14_NS = "http://schemas.microsoft.com/office/drawing/2010/main"
+_KAMERA_URI = "{84589F7E-364E-4C9E-8A38-B11213B215E9}"
+
+
+def _kamera_capasi(capa, kaynak: str):
+    """openpyxl'in resim çapasına Excel kamera aracı uzantısını ekler (`a14:cameraTool cellRange`) ve Excel'in yazdığı
+    gibi `mc:AlternateContent/mc:Choice Requires="a14"` içine sarar (a14 bilmeyen okuyucu atlar)."""
+    cnv = next((e for e in capa.iter() if e.tag == _X + "cNvPicPr"), None)
+    if cnv is None:
+        return capa
+    ext_lst = ET.SubElement(cnv, _A + "extLst")
+    ext = ET.SubElement(ext_lst, _A + "ext", uri=_KAMERA_URI)
+    ET.SubElement(ext, "{%s}cameraTool" % _A14_NS, cellRange=kaynak)
+    ac = ET.Element("{%s}AlternateContent" % _MC_NS)
+    secim = ET.SubElement(ac, "{%s}Choice" % _MC_NS, Requires="a14")
+    secim.append(capa)
+    ET.SubElement(ac, "{%s}Fallback" % _MC_NS)
+    return ac
+
+
 def sekilleri_yaz(paket: bytes, sayfalar) -> bytes:
     """`sayfalar`: [(sayfa adı, `Sayfa`, (yazılan grafik kimlikleri, yazılan resim kimlikleri))] — yalnız şekli olan
     sayfalar. openpyxl paketine şekilleri z sırasıyla ekler; yeni paket baytlarını döndürür."""
     from ..model.grafik import Grafik
-    for onek, uri in (("xdr", NS["xdr"]), ("a", NS["a"]), ("r", NS["r"])):
+    for onek, uri in (("xdr", NS["xdr"]), ("a", NS["a"]), ("r", NS["r"]), ("mc", _MC_NS), ("a14", _A14_NS)):
         ET.register_namespace(onek, uri)
     with zipfile.ZipFile(io.BytesIO(paket)) as z:
         adlar = z.namelist()
@@ -637,7 +661,10 @@ def sekilleri_yaz(paket: bytes, sayfalar) -> bytes:
             elif isinstance(n, Grafik) and n.kimlik in g_capa:
                 yeni.append(g_capa[n.kimlik])
             elif not isinstance(n, Grafik) and n.kimlik in r_capa:
-                yeni.append(r_capa[n.kimlik])
+                capa = r_capa[n.kimlik]
+                if getattr(n, "kaynak", None):              # Excel kamera aracı: bağlantı korunur (canlı kalsın)
+                    capa = _kamera_capasi(capa, n.kaynak)
+                yeni.append(capa)
         for c in capalar:
             kok.remove(c)
         for c in yeni + artan:

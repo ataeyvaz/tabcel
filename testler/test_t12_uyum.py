@@ -320,3 +320,56 @@ def test_yuzde_bicimli_hucreye_sayi_girisi(app):
     assert hucre_metni(s, 1, 1) == "%2" or hucre_metni(s, 1, 1) == "2%"
     p.degisti_mi = lambda: False
     p.close()
+
+
+# ------------------------------------------------------------------ T12g canlı kamera resmi
+def _png_bayt():
+    import io as _io
+    from PIL import Image
+    b = _io.BytesIO()
+    Image.new("RGB", (60, 30), (0, 0, 255)).save(b, "PNG")
+    return b.getvalue()
+
+
+def test_kamera_kaynagi_coz():
+    from tabcel.model.adres import Aralik
+    from tabcel.ui.kamera import kaynak_coz
+    k = CalismaKitabi()
+    s1 = k.sayfalar[0]
+    s2 = k.sayfa_ekle("Diğer Sayfa")
+    assert kaynak_coz(k, s1, "$B$3:$O$9") == (s1, Aralik(3, 2, 9, 15))
+    assert kaynak_coz(k, s1, "'Diğer Sayfa'!$A$1:$B$2") == (s2, Aralik(1, 1, 2, 2))
+    assert kaynak_coz(k, s1, "Yok!A1:B2") is None and kaynak_coz(k, s1, "bozuk::") is None
+
+
+def test_kamera_canli_cizilir_ve_kayitta_bag_korunur(app, tmp_path):
+    import zipfile
+    from PySide6.QtGui import QColor
+    from tabcel.model.grafik import Konum, Resim
+    from tabcel.model.stil import Stil
+    from tabcel.ui.kamera import kamera_goruntusu
+    from tabcel.ui.window import Pencere
+    k = CalismaKitabi()
+    s = k.sayfalar[0]
+    s.ata(1, 1, Hucre("x"))
+    kim = s.havuz.kimlik(Stil(dolgu="#FF0000"))
+    s.bicim_yaz({(1, 1): kim}, {}, {})
+    s.nesne_ekle(Resim(veri=_png_bayt(), konum=Konum(5, 1), boyut=(128, 40), kaynak="$A$1:$B$2"))
+    p = Pencere(k)
+    p.show()
+    g = p.izgara()
+    img = kamera_goruntusu(k, s, "$A$1:$B$2", g.yazdirma_yuksekligi, g.font(), olcek=1.0)
+    assert img is not None and img.width() == s.genislik(1) + s.genislik(2)
+    assert img.pixelColor(5, 5) == QColor("#FF0000")                  # A1 dolgusu kamera görüntüsünde
+    s.bicim_yaz({(1, 1): s.havuz.kimlik(Stil(dolgu="#00FF00"))}, {}, {})
+    img2 = kamera_goruntusu(k, s, "$A$1:$B$2", g.yazdirma_yuksekligi, g.font(), olcek=1.0)
+    assert img2.pixelColor(5, 5) == QColor("#00FF00")                 # canlı: kaynak değişince görüntü değişir
+    p.degisti_mi = lambda: False
+    p.close()
+    yol = str(tmp_path / "k.xlsx")
+    xlsx_io.kaydet(k, yol)
+    with zipfile.ZipFile(yol) as z:
+        cizim = next(z.read(a) for a in z.namelist() if a.startswith("xl/drawings/drawing"))
+        assert b'Requires="a14"' in cizim and b'cellRange="$A$1:$B$2"' in cizim
+    k2, _ = xlsx_io.ac(yol)
+    assert [n.kaynak for n in k2.sayfalar[0].nesneler] == ["$A$1:$B$2"]

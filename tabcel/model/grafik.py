@@ -98,6 +98,9 @@ class Resim:
     ad: str = ""
     konum: Konum = field(default_factory=Konum)
     boyut: Tuple[int, int] = (200, 150)
+    # Excel kamera aracı (bağlantılı resim): kaynak aralık, ör. "$B$3:$O$9" ya da "'Sayfa'!$B$3:$O$9". Doluysa resim
+    # bu aralığın o anki hücrelerinden çizilir (canlı); `veri` yalnız yedek/dosyadaki anlık görüntüdür
+    kaynak: Optional[str] = None
 
     def __post_init__(self):
         _boyut_dogrula(self.boyut)
