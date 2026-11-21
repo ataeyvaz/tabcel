@@ -5,6 +5,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QCheckBox, QLabel, QSpinBox
 
 from ..model.grafik_islem import GALERI
+from .grafik_eylemleri import SEKIL_TURLERI
 from .serit import SeritGrubu, SeritSayfasi
 
 
@@ -29,6 +30,9 @@ class EkleSayfasi(SeritSayfasi):
         r = SeritGrubu("Resimler", 4, "picture32")
         r.buyuk(pencere.eylemler["resim_ekle"], ikon="picture32", metin="Resim")
         self.grup_ekle(r)
+        c = SeritGrubu("Çizimler", 4, "note32")            # T11 S7
+        c.buyuk(menu=m(tuple(f"sekil_ekle.{t}" for t, _ in SEKIL_TURLERI)), ikon="note32", metin="Şekiller")
+        self.grup_ekle(c)
 
 
 class GrafikSayfasi(SeritSayfasi):

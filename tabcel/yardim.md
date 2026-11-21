@@ -37,6 +37,8 @@ En yenisi en üstte.
 ## 21 Kasım 2026
 - **Şekiller ve belirtme çizgileri:** Excel'de çizilmiş dikdörtgen, elips ve **belirtme çizgisi** (oklu açıklama kutusu, ör. krokide "E:1", "DEĞERLEME KONUSU TAŞINMAZ") artık görünür, taşınır, boyutlandırılır, öne/arkaya getirilir ve **kaydedince korunur**. Bkz. [Grafikler ve Resimler](konu:grafikler).
 - **Panodan resim yapıştırma:** ekran alıntısı ya da kopyalanan bir resim `Ctrl+V` ile etkin hücreye yapışır.
+- **Şekil metni ve ok ucu:** şekle çift tıklayıp metnini değiştirin; belirtme çizgisinin okunu sarı tutamaçla sürükleyin. **Ekle → Şekiller** ile yeni kutu ekleyin.
+- **Dikey yazı, zengin metin, üst bilgi:** Excel'deki döndürülmüş (dikey) başlıklar, hücre içinde parça parça biçimli metin (ör. kırmızı kalın bir sözcük), üst/alt bilgi ve logosu, sayfa yakınlaştırması ve Sayfa Sonu Önizleme görünümü artık gösterilir ve kaydedince korunur. Hücreler Excel'deki gibi Calibri 11 ile çizilir.
 - **Resmi Değiştir:** resme sağ tıklayıp **Resmi Değiştir → Dosyadan… / Panodan**: yeni resim aynı yere, aynı genişlikte gelir; üstündeki şekiller üstte kalır (kroki şablonları için).
 - **Kamera resimleri:** Excel'in kamera aracıyla (bağlantılı resim) eklenmiş görüntüler açılır; sabit resim olarak gösterilir ve kaydedilir.
 - **Sütun ve satır ölçüleri Excel'le aynı:** sütun genişlikleri Excel'in hesabıyla okunur/yazılır (önceden %3–8 geniş görünüyordu), sayfanın varsayılan sütun genişliği ve Excel'in kendi hesapladığı satır yükseklikleri okunur. Resimler ve şekiller kaydedince Excel'de kaymaz.
@@ -330,7 +332,7 @@ Grafik görünen alanın ortasına yerleşir. {APP_NAME} seçimden **serileri ke
 
 Excel'de çizilmiş **dikdörtgen, yuvarlak köşeli dikdörtgen, elips ve belirtme çizgisi** (oklu açıklama kutusu) şekilleri dolgu rengi ve saydamlığı, çerçeve rengi ve kalınlığı ve metniyle (kalın, italik, renk, boyut, hizalama) gösterilir. Resim ve grafikler gibi seçilir, sürüklenerek taşınır, köşesinden boyutlandırılır, `Delete` ile silinir, kopyalanıp yapıştırılır, sağ tık menüsünden öne/arkaya getirilir ve **kaydedince korunur** (Excel'de aynı yerde açılır). Okun ucu kutuyla birlikte taşınır.
 
-Henüz yapılamayanlar: yeni şekil çizmek, şeklin metnini {APP_NAME}'te düzenlemek ve okun ucunu ayrıca sürüklemek (Excel'deki sarı tutamaç). Gruplanmış şekiller, bağlayıcı çizgiler, serbest çizimler, SmartArt ile şekillerdeki gölge, gradyan dolgu, 3B ve döndürme desteklenmez; dosyada varsa açarken uyarılır ve kaydederseniz dosyadan çıkar.
+**Metin:** şekle çift tıklayın ya da sağ tık → **Metni Düzenle…** (ilk yazının kalınlığı, rengi ve boyutu korunur). **Okun ucu:** belirtme çizgisini seçince okun ucunda **sarı eşkenar dörtgen** görünür; sürükleyerek oku başka yere çevirin (kutu yerinde kalır). **Yeni şekil:** **Ekle → Şekiller**: Dikdörtgen Belirtme Çizgisi, Dikdörtgen, Yuvarlak Köşeli Dikdörtgen, Elips (Excel'in varsayılan mavi görünümüyle; var olan bir kutuyu kopyalayıp yapıştırmak biçimini de taşır). Gruplanmış şekiller, bağlayıcı çizgiler, serbest çizimler, SmartArt ile şekillerdeki gölge, gradyan dolgu, 3B ve döndürme desteklenmez; dosyada varsa açarken uyarılır ve kaydederseniz dosyadan çıkar.
 
 **Kamera resimleri:** Excel'in kamera aracıyla eklenmiş (bir hücre aralığının canlı görüntüsü olan) resimler, dosyadaki son görüntüleriyle **sabit resim** olarak açılır; aralık değişince güncellenmez ve kaydedince sabit resim olarak yazılır.
 
@@ -475,7 +477,7 @@ Bir grafik seçiliyken beliren **Grafik** sekmesinde: tür ve veri değiştirme,
 
 {APP_NAME} Excel davranışını esas alır; aşağıdakiler **bilerek** farklıdır ya da henüz yoktur.
 
-- **Şekiller:** yalnız dosyada olan dikdörtgen/elips/belirtme çizgisi gösterilir, düzenlenir ve korunur; yeni şekil çizme, şekil metnini düzenleme ve ok ucu tutamacı henüz yok. **Resmi Değiştir** yeni resmin genişliğini korur, yüksekliği resmin oranına göre ayarlar. **Kamera resimleri** canlı değildir.
+- **Şekiller:** yalnız dosyada olan dikdörtgen/elips/belirtme çizgisi gösterilir, düzenlenir ve korunur; dolgu/çizgi rengini değiştirme penceresi henüz yok (biçimli bir şekli kopyalayıp yapıştırın). **Resmi Değiştir** yeni resmin genişliğini korur, yüksekliği resmin oranına göre ayarlar. **Kamera resimleri** canlı değildir.
 - **Satır yükseklikleri:** Excel'in kendi hesapladığı yükseklikler kaydedince "elle ayarlanmış" olarak yazılır (Excel bu dosyalarda yüksekliği açılışta yeniden hesaplayıp resimleri kaydırıyordu).
 
 - **`EĞİLİM`, `BÜYÜME`, `DOT`** yalnız tek bağımsız değişkenle çalışır. `LAMBDA` ailesi (`MAP`, `REDUCE`, `SCAN`, `MAKEARRAY`), `DAB` (VDB), `HÜCRE` ve `BİLGİ` yoktur.

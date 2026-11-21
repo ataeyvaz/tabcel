@@ -140,3 +140,64 @@ def test_sag_tik_menusunde_resmi_degistir(pencere):
     m = g.nesne_menusu(nokta)
     alt = next(a.menu() for a in m.actions() if a.text() == "Resmi Değiştir")
     assert {a.text(): a.isEnabled() for a in alt.actions()}["Panodan"] is False
+
+
+# ------------------------------------------------------------------ T11 S4/S7: şekil metni, ok ucu, yeni şekil
+def test_sekil_metni_duzenle_bicim_korunur(pencere, monkeypatch):
+    from tabcel.model.sekil import MetinParcasi, Paragraf
+    g = pencere.izgara()
+    k = g.nesne_ekle(Sekil(tur="wedgeRectCallout", konum=Konum(5, 3), boyut=(45, 30), paragraflar=(
+        Paragraf((MetinParcasi("E:1", kalin=True, renk="FF0000"),)),)))
+    monkeypatch.setattr(type(g), "_sekil_metni_sor", lambda self, m: "E:5")
+    assert g.sekil_metni_duzenle(k)
+    n = g.sayfa.nesne(k)
+    assert n.metin == "E:5" and n.paragraflar[0].parcalar[0].kalin and n.paragraflar[0].parcalar[0].renk == "FF0000"
+    g.yigin.geri_al()
+    assert g.sayfa.nesne(k).metin == "E:1"
+    monkeypatch.setattr(type(g), "_sekil_metni_sor", lambda self, m: None)   # iptal
+    assert not g.sekil_metni_duzenle(k)
+
+
+def test_ok_ucu_tutamaci_surukleme(pencere):
+    from PySide6.QtCore import QPoint
+    g = pencere.izgara()
+    k = g.nesne_ekle(Sekil(tur="wedgeRectCallout", konum=Konum(8, 5), boyut=(60, 30),
+                           ayarlar=(("adj1", -20833), ("adj2", 62500))))
+    g.nesne_sec(k)
+    dik = g.nesne_dikdortgeni(k)
+    uc = g._uc_noktasi(g.sayfa.nesne(k), dik)
+    assert g._nesne_isabet(uc) == (k, "uc")
+    assert g._nesne_fare_bas(uc)
+    hedef = QPoint(dik.left() - 40, dik.top() - 50)
+    g._nesne_fare_hareket(hedef, False)
+    g._nesne_fare_birak()
+    n = g.sayfa.nesne(k)
+    assert n.konum == Konum(8, 5) and n.boyut == (60, 30)           # kutu yerinde, yalnız uç değişti
+    yeni_uc = g._uc_noktasi(n, g.nesne_dikdortgeni(k))
+    assert abs(yeni_uc.x() - hedef.x()) <= 1 and abs(yeni_uc.y() - hedef.y()) <= 1
+    g.yigin.geri_al()
+    assert dict(g.sayfa.nesne(k).ayarlar)["adj1"] == -20833
+
+
+def test_ekle_sekmesinden_sekil(pencere):
+    for tur in ("wedgeRectCallout", "rect", "roundRect", "ellipse"):
+        pencere.eylemler[f"sekil_ekle.{tur}"].trigger()
+    g = pencere.izgara()
+    turler = [n.tur for n in g.sayfa.nesneler]
+    assert turler == ["wedgeRectCallout", "rect", "roundRect", "ellipse"]
+    s = g.sayfa.nesneler[0]
+    assert s.dolgu == "4472C4" and s.yazi_rengi == "FFFFFF" and g._secili_nesne == g.sayfa.nesneler[-1].kimlik
+
+
+def test_kucuk_sekil_boyutlandirilabilir(pencere):
+    from PySide6.QtCore import QPoint
+    g = pencere.izgara()
+    k = g.nesne_ekle(Sekil(tur="rect", konum=Konum(5, 3), boyut=(45, 30)))
+    g.nesne_sec(k)
+    dik = g.nesne_dikdortgeni(k)
+    se = g._tutamac_dikdortgenleri(dik)["se"].center()
+    g._nesne_fare_bas(se)
+    g._nesne_fare_hareket(se - QPoint(25, 15), False)
+    g._nesne_fare_birak()
+    w, h = g.sayfa.nesne(k).boyut
+    assert w < 40 and h < 30                                         # resim/grafik alt sınırı (40×30) şekle uygulanmaz

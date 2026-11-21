@@ -13,6 +13,8 @@ from . import icons
 from .grafik_pencereleri import GOSTERGE_ADLARI, GrafikAyarlariPenceresi
 
 BAGLAM_SEKMESI = "Grafik"
+SEKIL_TURLERI = (("wedgeRectCallout", "Dikdörtgen Belirtme Çizgisi"), ("rect", "Dikdörtgen"),
+                 ("roundRect", "Yuvarlak Köşeli Dikdörtgen"), ("ellipse", "Elips"))
 VARSAYILAN_BASLIK = "Grafik Başlığı"
 VARSAYILAN_EKSEN_BASLIGI = "Eksen Başlığı"
 
@@ -59,6 +61,18 @@ class GrafikEylemleri:
             yeni(anahtar, metin, lambda y=yon: self.sirala(y))
         yeni("grafik_sil", "Grafiği Sil", self.sil)
         yeni("resim_ekle", "Resim…", self.resim_sec, "picture32", ipucu="Resim Ekle")
+        for tur, ad in SEKIL_TURLERI:                       # T11 S7: Ekle → Şekiller
+            yeni(f"sekil_ekle.{tur}", ad, lambda t=tur: self.sekil_ekle(t))
+
+    def sekil_ekle(self, tur: str) -> int:
+        """Görünen alanın ortasına Excel'in varsayılan görünümünde (mavi dolgu, koyu mavi çizgi, beyaz ortalı yazı)
+        şekil ekler ve seçer; TEK geri al adımı. Metin: çift tık / sağ tık → Metni Düzenle."""
+        from ..model.sekil import Paragraf, Sekil
+        g = self.pencere.izgara()
+        boyut = (120, 60)
+        s = Sekil(tur=tur, boyut=boyut, dolgu="4472C4", cizgi="2F528F", cizgi_kalinlik=1.0, yazi_rengi="FFFFFF",
+                  dikey="orta", paragraflar=(Paragraf((), "orta"),), konum=g.nesne_yerlesim_konumu(boyut))
+        return g.nesne_ekle(s)
 
     # ------------------------------------------------------------------ yardımcılar
     def secili(self) -> Optional[Tuple[object, Grafik]]:

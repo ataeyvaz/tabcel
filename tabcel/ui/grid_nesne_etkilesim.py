@@ -14,9 +14,16 @@ from PySide6.QtWidgets import QMenu
 from ..model.grafik import EN_KUCUK_BOYUT, Grafik, Konum, Resim
 from ..model.komutlar import Grup, NesneDegis, NesneEkle, NesneSil, NesneSirala
 from ..model.resim_yukle import UZANTILAR, resim_coz, resim_olustur, resim_yukle
+from ..model.sekil import Sekil, belirtme_ucu, uc_ayarlari
 from . import theme
 
 MIME_TABCEL_HUCRELER = "application/x-tabcel-hucreler"
+SEKIL_EN_KUCUK = (10, 10)        # şekil (ok, işaret) küçük olabilir; resim/grafik EN_KUCUK_BOYUT
+UC_TUTAMACI = 5                  # belirtme çizgisi ucu (sarı eşkenar dörtgen) yarıçapı, piksel
+
+
+def _en_kucuk(n):
+    return SEKIL_EN_KUCUK if isinstance(n, Sekil) else EN_KUCUK_BOYUT
 
 
 def pano_resmi() -> Optional[bytes]:
@@ -107,6 +114,9 @@ class NesneEtkilesimi:
             n = self.sayfa.nesne(self._secili_nesne)
             s = self._gorunen_nesne_dikdortgeni(n) if n is not None else None
             if s is not None:
+                uc = self._uc_noktasi(n, s[0])
+                if uc is not None and abs(p.x() - uc.x()) <= UC_TUTAMACI + 2 and abs(p.y() - uc.y()) <= UC_TUTAMACI + 2:
+                    return n.kimlik, "uc"
                 for ad, r in self._tutamac_dikdortgenleri(s[0]).items():
                     if r.adjusted(-1, -1, 1, 1).contains(p) and s[1].adjusted(-4, -4, 4, 4).contains(p):
                         return n.kimlik, ad
@@ -115,6 +125,14 @@ class NesneEtkilesimi:
             if s is not None and s[0].intersected(s[1]).contains(p):
                 return n.kimlik, "govde"
         return None
+
+    @staticmethod
+    def _uc_noktasi(n, dik: QRect) -> Optional[QPoint]:
+        """Belirtme çizgisinin ucu (ekran); başka nesnede None."""
+        if not isinstance(n, Sekil) or not n.belirtme_mi:
+            return None
+        ux, uy = belirtme_ucu(n.tur, n.ayarlar, dik.width(), dik.height())
+        return QPoint(round(dik.left() + ux), round(dik.top() + uy))
 
     def _konum_kaydir_piksel(self, k: Konum, ddx: float, ddy: float) -> Konum:
         """Çapayı piksel (yakınlaştırılmış) farkı kadar hücre sınırlarından geçirerek kaydırır; (1, 1)'in
@@ -179,6 +197,10 @@ class NesneEtkilesimi:
                 return
             d["basladi"] = True
         n0, r0, z = d["n0"], d["dik0"], self.yakinlastirma
+        if d["bolge"] == "uc":                                # T11 S4: ok ucu; bırakınca uygulanır
+            d["uc_p"] = QPoint(p)
+            self.viewport().update()
+            return
         if d["bolge"] == "govde":
             if shift:                                         # Shift: baskın eksene kilitle
                 if abs(ddx) >= abs(ddy):
@@ -203,7 +225,8 @@ class NesneEtkilesimi:
             ust += ddy
         if "s" in bolge:
             alt += ddy
-        en_kucuk_g, en_kucuk_y = round(EN_KUCUK_BOYUT[0] * z), round(EN_KUCUK_BOYUT[1] * z)
+        ek = _en_kucuk(n0)
+        en_kucuk_g, en_kucuk_y = round(ek[0] * z), round(ek[1] * z)
         if sag - sol < en_kucuk_g:
             if "w" in bolge:
                 sol = sag - en_kucuk_g
@@ -232,13 +255,21 @@ class NesneEtkilesimi:
         self._onizleme_zamanlayici.stop()
         self._onizleme_gercek_boyut = None
         self._surukleme = None
+        if d is not None and d["bolge"] == "uc" and d["basladi"] and d.get("uc_p") is not None:
+            n0, r0 = d["n0"], d["dik0"]
+            a1, a2 = uc_ayarlari(r0.width(), r0.height(), d["uc_p"].x() - r0.left(), d["uc_p"].y() - r0.top())
+            digerleri = tuple((a, v) for a, v in n0.ayarlar if a not in ("adj1", "adj2"))
+            self.nesne_uygula(n0.degistir(ayarlar=(a1, a2) + digerleri))
+            self.viewport().update()
+            return
         if d is None or onizleme is None or not d["basladi"]:
             self.viewport().update()
             return
         n0, r0, yeni = d["n0"], d["dik0"], onizleme[1]
         z = self.yakinlastirma
         konum = self._konum_kaydir_piksel(n0.konum, yeni.left() - r0.left(), yeni.top() - r0.top())
-        boyut = (max(EN_KUCUK_BOYUT[0], round(yeni.width() / z)), max(EN_KUCUK_BOYUT[1], round(yeni.height() / z)))
+        ek = _en_kucuk(n0)
+        boyut = (max(ek[0], round(yeni.width() / z)), max(ek[1], round(yeni.height() / z)))
         if d["bolge"] == "govde":
             boyut = n0.boyut
         self.nesne_uygula(n0.degistir(konum=konum, boyut=boyut))
@@ -257,7 +288,7 @@ class NesneEtkilesimi:
         h = self._nesne_isabet(p)
         if h is None:
             return None
-        return Qt.SizeAllCursor if h[1] == "govde" else _IMLEC[h[1]]
+        return Qt.SizeAllCursor if h[1] == "govde" else _IMLEC.get(h[1], Qt.CrossCursor)
 
     def _onizleme_gercekle(self) -> None:
         if self._nesne_onizleme is not None:
@@ -350,6 +381,22 @@ class NesneEtkilesimi:
         w = n.boyut[0]
         return self.nesne_uygula(n.degistir(veri=veri, boyut=(w, max(1, round(w * y / g)))))
 
+    def _sekil_metni_sor(self, metin: str):
+        """Şekil metni penceresi (testlerde yamalanır). Döner: yeni metin ya da None (iptal)."""
+        from PySide6.QtWidgets import QInputDialog
+        yeni, tamam = QInputDialog.getMultiLineText(self, "Şekil Metni", "Metin:", metin)
+        return yeni if tamam else None
+
+    def sekil_metni_duzenle(self, kimlik: int) -> bool:
+        """T11 S4: şeklin metnini değiştirir (ilk parçanın biçimi korunur); TEK geri al adımı."""
+        n = self.sayfa.nesne(kimlik)
+        if not isinstance(n, Sekil):
+            return False
+        yeni = self._sekil_metni_sor(n.metin)
+        if yeni is None or yeni == n.metin:
+            return False
+        return self.nesne_uygula(n.metin_ata(yeni))
+
     def _resim_dosyasi_sor(self) -> str:
         """Resmi Değiştir → Dosyadan: dosya seçimi (testlerde yamalanır)."""
         from PySide6.QtWidgets import QFileDialog
@@ -441,6 +488,9 @@ class NesneEtkilesimi:
         geri = m.addMenu("Arkaya Gönder")
         geri.addAction("Arkaya Gönder", lambda: self.nesne_sirala("arkaya_gonder"))
         geri.addAction("Bir Adım Arkaya", lambda: self.nesne_sirala("bir_arkaya"))
+        if isinstance(n, Sekil):
+            m.addSeparator()
+            m.addAction("Metni Düzenle…", lambda k=n.kimlik: self.sekil_metni_duzenle(k))
         if isinstance(n, Resim):
             m.addSeparator()
             d = m.addMenu("Resmi Değiştir")
@@ -462,6 +512,8 @@ class NesneEtkilesimi:
         self.nesne_sec(h[0])
         if isinstance(n, Grafik):
             self.nesneAyarIstendi.emit(n.kimlik, "ayarlar")
+        elif isinstance(n, Sekil):
+            self.sekil_metni_duzenle(n.kimlik)
         return True
 
     # ------------------------------------------------------------------ seçim görünümü
@@ -474,3 +526,19 @@ class NesneEtkilesimi:
             p.setPen(QPen(QColor(theme.ACCENT), 1))
             p.setBrush(QColor("#FFFFFF"))
             p.drawRect(r.adjusted(0, 0, -1, -1))
+        n = self.sayfa.nesne(self._secili_nesne) if self._secili_nesne is not None else None
+        uc = self._uc_noktasi(n, dik)
+        if uc is not None:                                    # sarı eşkenar dörtgen (Excel'deki gibi)
+            d = self._nesne_surukle_durum
+            if d is not None and d.get("bolge") == "uc" and d.get("uc_p") is not None:
+                p.setPen(QPen(QColor("#C00000"), 1, Qt.DashLine))
+                p.drawLine(uc, d["uc_p"])
+                uc = d["uc_p"]
+            from PySide6.QtGui import QPolygon
+            r = UC_TUTAMACI
+            p.setPen(QPen(QColor("#7F6000"), 1))
+            p.setBrush(QColor("#FFD966"))
+            p.setClipping(False)
+            p.drawPolygon(QPolygon([QPoint(uc.x(), uc.y() - r), QPoint(uc.x() + r, uc.y()),
+                                    QPoint(uc.x(), uc.y() + r), QPoint(uc.x() - r, uc.y())]))
+            p.setClipRect(kirp)
