@@ -8,7 +8,7 @@ import uuid
 from bisect import bisect_left, bisect_right
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QRect, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QRect, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import (
     QColor, QFont, QFontMetrics, QLinearGradient, QPainter, QPen, QPolygon, QRegion, QStaticText, QTextLayout, QTextOption,
 )
@@ -42,6 +42,7 @@ from ..model.bicim_islem import boyaci_stilleri
 from ..model.sayfa import Hucre, Sayfa
 from . import theme
 from .grid_nesne_etkilesim import NesneEtkilesimi
+from .doner_metin import doner_metin_ciz
 from .grid_nesneler import NesneKatmani
 from .renkli import renkli_ciz
 
@@ -442,8 +443,9 @@ class Izgara(NesneEtkilesimi, NesneKatmani, QAbstractScrollArea):
         sayfa = self.sayfa
         havuz = sayfa.havuz
         stiller = havuz._stiller
-        sar_k = {k for k, st in enumerate(stiller) if st.kaydir}
-        buyuk_k = {k for k, st in enumerate(stiller) if st.boyut and st.boyut > VARSAYILAN_PUNTO}
+        sar_k = {k for k, st in enumerate(stiller) if st.kaydir and not st.aci}   # döndürülmüş: yatay sarılmaz
+        buyuk_k_disi = {k for k, st in enumerate(stiller) if st.aci}
+        buyuk_k = {k for k, st in enumerate(stiller) if st.boyut and st.boyut > VARSAYILAN_PUNTO} - buyuk_k_disi
         oto: Dict[int, int] = {}
         if sar_k or buyuk_k:
             self._onbellek_hazirla()
@@ -985,6 +987,16 @@ class Izgara(NesneEtkilesimi, NesneKatmani, QAbstractScrollArea):
                 ind = stil.girinti * girinti_px if stil.girinti else 0
                 gen = fe.gen
                 renk = None
+                if stil.aci:                                   # T12a: döndürülmüş metin ayrı yoldan çizilir
+                    if isinstance(v, str) and genel:
+                        dm = v
+                    elif isinstance(v, (bool, Hata)):
+                        dm = goster(v)
+                    else:
+                        sb = self._bicimle(v, kod)
+                        dm, renk = sb.metin, sb.renk
+                    metinler.append((QRect(x, y, g - 1, h), QRect(x, y, g, h), None, dm, -1, (renk, fe, stil)))
+                    continue
                 if isinstance(v, str) and stil.kaydir:
                     if genel:
                         ham_metin = v
@@ -1549,6 +1561,11 @@ class Izgara(NesneEtkilesimi, NesneKatmani, QAbstractScrollArea):
             if renk != kalem_renk:
                 p.setPen(self._renk(renk) if renk else varsayilan_renk)
                 kalem_renk = renk
+            if w == -1:                                          # T12a: döndürülmüş metin
+                p.setClipRect(kirp_k.intersected(kirp))
+                doner_metin_ciz(p, QRectF(kutu), metin, stil, self._z(2))
+                p.setClipRect(kirp)
+                continue
             if w == 0 and isinstance(metin, _Sar):               # kaydırılmış metin: satır satır
                 if kutu.height() <= metin.h + 2 and stil.dikey != "alt":
                     ty = kutu.top() + 1 if stil.dikey == "ust" else kutu.top() + (kutu.height() - metin.h) // 2

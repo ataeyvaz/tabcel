@@ -274,7 +274,7 @@ def _stil_yaz(st: Stil):
     border = Border(top=kenar(st.kenar.ust), bottom=kenar(st.kenar.alt),
                     left=kenar(st.kenar.sol), right=kenar(st.kenar.sag))
     align = Alignment(horizontal=_YATAY_YAZ[st.yatay], vertical=_DIKEY_YAZ[st.dikey],
-                      indent=st.girinti, wrap_text=st.kaydir or None)
+                      indent=st.girinti, wrap_text=st.kaydir or None, textRotation=st.aci)
     return font, fill, border, align, st.sayi_bicimi
 
 
@@ -294,7 +294,14 @@ def _stil_oku(font, fill, border, align, sayi_bicimi: str, tema=_TEMA) -> Stil:
     yatay = _YATAY_OKU.get(getattr(align, "horizontal", None) or "general", "genel")
     dikey = _DIKEY_OKU.get(getattr(align, "vertical", None) or "bottom", "alt")
     girinti = int(getattr(align, "indent", 0) or 0)
+    try:
+        aci = int(getattr(align, "textRotation", 0) or 0)
+    except (TypeError, ValueError):
+        aci = 0
+    if not (0 <= aci <= 180 or aci == 255):
+        aci = 0
     return Stil(
+        aci=aci,
         yazi_tipi=yazi_tipi, boyut=boyut,
         kalin=bool(font and font.b), italik=bool(font and font.i), ustu_cizili=bool(font and font.strike),
         alti_cizili=_ALTI_OKU.get(font.u, "yok") if font and font.u else "yok",

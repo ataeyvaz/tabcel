@@ -71,8 +71,13 @@ class Stil:
     girinti: int = 0
     kaydir: bool = False
     sayi_bicimi: str = "General"          # KANONİK kod (İngilizce-ABD ayırıcılı)
+    # T12a metin açısı, Excel `textRotation` değeri aynen: 0–90 saat yönünün tersine (90 = alttan yukarı),
+    # 91–180 saat yönünde (90 + derece; 180 = yukarıdan aşağı), 255 = dikey (harfler alt alta)
+    aci: int = 0
 
     def __post_init__(self):
+        if not (isinstance(self.aci, int) and (0 <= self.aci <= 180 or self.aci == 255)):
+            raise ValueError("metin açısı 0–180 ya da 255 (dikey) olmalı")
         if self.alti_cizili not in ALTI_CIZILI:
             raise ValueError(f"alti_cizili şunlardan biri olmalı: {ALTI_CIZILI}")
         if self.yatay not in YATAY:

@@ -231,6 +231,15 @@ class SayfaCizici:
                 return
         st = self._stil(r, c)
         v = s.sonuc(r, c) if h.formul is not None else h.deger
+        if st.aci:                                         # T12a: döndürülmüş metin (ızgarayla ortak çizim)
+            from .doner_metin import doner_metin_ciz
+            p.save()
+            p.setClipRect(QRectF(kutu))
+            p.setFont(self._yazi_tipi(st))
+            p.setPen(QColor(st.yazi_rengi or "#000000"))
+            doner_metin_ciz(p, QRectF(kutu), metin, st, _PAD)
+            p.restore()
+            return
         yatay = st.yatay
         if yatay == "genel":
             yatay = "sag" if isinstance(v, float) and not isinstance(v, bool) else \
