@@ -155,3 +155,34 @@ def test_varsayilan_sutun_genisligi_gidis_donus(tmp_path):
     wb2 = load_workbook(str(tmp_path / "g2.xlsx"))
     assert wb2.active.sheet_format.defaultColWidth == pytest.approx(8.85546875)
     assert wb2.active.column_dimensions["C"].width == pytest.approx(9.140625)
+
+
+# ------------------------------------------------------------------ satır yüksekliği (customHeight'siz ht)
+def test_excelin_hesapladigi_satir_yuksekligi(tmp_path):
+    """`ht` var, `customHeight` yok: elle sayılmaz (Opus Faz 4 #15) ama gösterilir; satır eklemede kayar,
+    otomatik sığdır kaldırır; kayıtta yazılır (Excel işaretsiz `ht`'yi openpyxl dosyasında yeniden sığdırıyor)."""
+    import re
+    wb = Workbook()
+    ws = wb.active
+    ws["A1"], ws["A4"] = "x", "dikey başlık"
+    ws.row_dimensions[4].height = 120
+    yol = str(tmp_path / "h.xlsx")
+    wb.save(yol)
+    gecici = yol + ".z"
+    with zipfile.ZipFile(yol) as z, zipfile.ZipFile(gecici, "w") as o:
+        for ad in z.namelist():
+            v = z.read(ad)
+            o.writestr(ad, re.sub(rb' customHeight="1"', b"", v) if ad == "xl/worksheets/sheet1.xml" else v)
+    os.replace(gecici, yol)
+    k, _ = xlsx_io.ac(yol)
+    s = k.sayfalar[0]
+    assert 4 not in s.satir_yukseklik and s.dosya_yukseklik[4] == 160 and s.yukseklik(4) == 160
+    s.satir_ekle(2)
+    assert s.dosya_yukseklik == {5: 160} and s.yukseklik(5) == 160
+    durum = s.boyut_durumu()
+    s.dosya_yukseklik.clear()
+    s.boyut_durumu_yukle(durum)
+    assert s.yukseklik(5) == 160                                    # geri alma anlık görüntüsüne girer
+    k2, _, _, yol2 = _gidis_donus(k, tmp_path, "h2.xlsx")
+    assert k2.sayfalar[0].yukseklik(5) == 160
+    assert load_workbook(yol2).active.row_dimensions[5].height == 120

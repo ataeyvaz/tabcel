@@ -373,6 +373,8 @@ class Izgara(NesneEtkilesimi, NesneKatmani, QAbstractScrollArea):
         if self._oto and satir not in self.sayfa.satir_yukseklik:
             o = self._oto.get(satir)
             if o:
+                if satir in self.sayfa.dosya_yukseklik:   # Excel'in yazdığı yükseklikten kısa olmaz
+                    return max(o / self.yakinlastirma, float(h))
                 return o / self.yakinlastirma
         return float(h)
 
@@ -384,8 +386,8 @@ class Izgara(NesneEtkilesimi, NesneKatmani, QAbstractScrollArea):
             self._oto_hesapla()
         if self._oto and satir not in self.sayfa.satir_yukseklik:
             o = self._oto.get(satir)
-            if o:
-                return o                        # elle ayarlanmamış satır içeriğe göre uzar (Excel)
+            if o:                               # elle ayarlanmamış satır içeriğe göre uzar (Excel)
+                return max(o, self._z(h)) if satir in self.sayfa.dosya_yukseklik else o
         return self._z(h)
 
     def _oto_gecersiz(self) -> None:
@@ -2589,7 +2591,8 @@ class Izgara(NesneEtkilesimi, NesneKatmani, QAbstractScrollArea):
         satirlar = list(satirlar) if satirlar is not None else list(self.secili_satirlar())
         if not self._sinirli(len(satirlar)):
             return
-        self._olcu_uygula(lambda s: [s.satir_yukseklik.pop(r, None) for r in satirlar])
+        self._olcu_uygula(lambda s: [(s.satir_yukseklik.pop(r, None), s.dosya_yukseklik.pop(r, None))
+                                     for r in satirlar])
 
     def satirlari_gizle(self) -> None:
         satirlar = self.secili_satirlar()

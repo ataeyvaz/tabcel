@@ -78,6 +78,9 @@ class Sayfa:
         # T11: genişliği verilmemiş sütunların px'i (.xlsx `sheetFormatPr defaultColWidth`; ör. 8,855 → 62 px)
         self.varsayilan_genislik: int = self.VARSAYILAN_SUTUN_GENISLIGI
         self.satir_yukseklik: Dict[int, int] = {}
+        # Excel'in kendiliğinden hesaplayıp dosyaya yazdığı (`customHeight`'siz `ht`) satır yükseklikleri: elle
+        # ayarlanmış sayılmaz (Opus Faz 4 #15), ama Excel'deki gibi gösterilir (ör. döndürülmüş metinli başlık satırı)
+        self.dosya_yukseklik: Dict[int, int] = {}
         self.gizli_sutun: Set[int] = set()
         self.gizli_satir: Set[int] = set()
         self.sekme_rengi: Optional[str] = None     # '#rrggbb' ya da None
@@ -494,17 +497,22 @@ class Sayfa:
     def yukseklik(self, satir: int) -> int:
         if satir in self.gizli_satir:
             return 0
-        return self.satir_yukseklik.get(satir, self.VARSAYILAN_SATIR_YUKSEKLIGI)
+        h = self.satir_yukseklik.get(satir)
+        if h is not None:
+            return h
+        return self.dosya_yukseklik.get(satir, self.VARSAYILAN_SATIR_YUKSEKLIGI)
 
     def boyut_durumu(self):
         """Boyut + gizleme durumunun kopyası (geri al için)."""
         return (dict(self.sutun_genislik), dict(self.satir_yukseklik),
-                set(self.gizli_sutun), set(self.gizli_satir))
+                set(self.gizli_sutun), set(self.gizli_satir), dict(self.dosya_yukseklik))
 
     def boyut_durumu_yukle(self, durum) -> None:
-        g, y, gs, gr = durum
+        g, y, gs, gr = durum[:4]
         self.sutun_genislik, self.satir_yukseklik = dict(g), dict(y)
         self.gizli_sutun, self.gizli_satir = set(gs), set(gr)
+        if len(durum) > 4:
+            self.dosya_yukseklik = dict(durum[4])
         self._bildir("boyut")
 
     # --- görünüm: dondurulmuş bölmeler, kılavuz çizgileri (faz3_tasarim.md §4) ---
@@ -861,14 +869,14 @@ class Sayfa:
         self._ekleri_kaydir(eksen, nerede, fark, sinir)
         self._nesneleri_kaydir(eksen, nerede, fark, sinir)
         self._yapiyi_kaydir(eksen, nerede, fark, sinir)
-        olcu = self.sutun_genislik if eksen else self.satir_yukseklik
-        yeni_olcu = {}
-        for k, v in olcu.items():
-            k = self._kaydir_indeks(k, nerede, fark, sinir)
-            if k is not None:
-                yeni_olcu[k] = v
-        olcu.clear()
-        olcu.update(yeni_olcu)
+        for olcu in ((self.sutun_genislik,) if eksen else (self.satir_yukseklik, self.dosya_yukseklik)):
+            yeni_olcu = {}
+            for k, v in olcu.items():
+                k = self._kaydir_indeks(k, nerede, fark, sinir)
+                if k is not None:
+                    yeni_olcu[k] = v
+            olcu.clear()
+            olcu.update(yeni_olcu)
         gizli = self.gizli_sutun if eksen else self.gizli_satir
         yeni_gizli = {k2 for k in gizli
                       if (k2 := self._kaydir_indeks(k, nerede, fark, sinir)) is not None}

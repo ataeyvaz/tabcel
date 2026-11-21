@@ -723,6 +723,12 @@ def kaydet(kitap: CalismaKitabi, yol: str, parola: Optional[str] = None) -> Rapo
             ws.sheet_format.defaultColWidth = olcu.px_dosya_genisligi(sayfa.varsayilan_genislik)
         for r, px in sayfa.satir_yukseklik.items():
             ws.row_dimensions[r].height = olcu.px_punto(px)
+        # Excel'in hesapladığı (dosyadan gelen) yükseklikler de yazılır. openpyxl hepsine `customHeight="1"` koyar; bu
+        # bilerek böyle bırakıldı: işaretsiz `ht`'yi Excel, openpyxl'in yazdığı dosyada açılışta yeniden sığdırıyor
+        # (GABİM 'Natamam' 4. satırı 120 → ~89 pt, altındaki resimler 31 pt kaydı — Excel COM ile denendi, 2026-11-21).
+        for r, px in sayfa.dosya_yukseklik.items():
+            if r not in sayfa.satir_yukseklik:
+                ws.row_dimensions[r].height = olcu.px_punto(px)
         for r in sayfa.gizli_satir:
             ws.row_dimensions[r].hidden = True
         for b in sayfa.birlesimler:
@@ -1208,6 +1214,7 @@ def _aralik(hucre_araligi) -> Aralik:
     return Aralik(hucre_araligi.min_row, hucre_araligi.min_col, hucre_araligi.max_row, hucre_araligi.max_col)
 
 
+
 def _ozel_yukseklikler(yol: str) -> Optional[Dict[str, set]]:
     """Sayfa adı → elle ayarlanmış (`customHeight`) satırlar; Excel'in otomatik ayarladığı satırlar da `ht`
     taşır ama özel değildir (openpyxl bu ayrımı atar). Okunamazsa None (hepsi elle sayılır)."""
@@ -1436,6 +1443,8 @@ def _ac(yol, parola: Optional[str] = None) -> "tuple[CalismaKitabi, Rapor]":
                     satir_st[r] = k
             if rd.height is not None and (ozel_yuk is None or r in ozel_yuk.get(ws.title, ())):
                 s.satir_yukseklik[r] = olcu.yukseklik_sinirla(olcu.punto_px(rd.height))
+            elif rd.height is not None:                       # Excel'in hesapladığı yükseklik: elle sayılmaz, gösterilir
+                s.dosya_yukseklik[r] = olcu.yukseklik_sinirla(olcu.punto_px(rd.height))
             if rd.hidden:
                 s.gizli_satir.add(r)
         vg = getattr(ws.sheet_format, "defaultColWidth", None)
