@@ -289,3 +289,34 @@ def test_kvkk_temizleyici_sekil_metnini_ve_ust_bilgiyi_temizler(tmp_path):
     hedef = str(tmp_path / "k_temiz.xlsx")
     temiz_dosya.temiz_yaz(tk, hedef, yol)
     assert load_workbook(hedef).active.oddHeader.center.text in (None, "")
+
+
+# ------------------------------------------------------------------ T12f otomatik yüzde girişi (kullanıcı ekran görüntüsü)
+def test_otomatik_yuzde_kurali():
+    from tabcel.model.girdi import otomatik_yuzde, yuzde_bicimi_mi
+    assert otomatik_yuzde(2.0) == 0.02 and otomatik_yuzde(10.0) == 0.1 and otomatik_yuzde(-5.0) == -0.05
+    assert otomatik_yuzde(0.1) == 0.1 and otomatik_yuzde(0.0) == 0.0          # 1'den küçük olduğu gibi (→ %10)
+    assert otomatik_yuzde(12.5) == 0.125 and otomatik_yuzde(1.0) == 0.01
+    assert yuzde_bicimi_mi("0%") and yuzde_bicimi_mi("0.00%") and not yuzde_bicimi_mi("General")
+    assert not yuzde_bicimi_mi("0.00E+00") and not yuzde_bicimi_mi("0%;-0%")
+
+
+def test_yuzde_bicimli_hucreye_sayi_girisi(app):
+    """GABİM 'Emsal Uyumlaştırma' F5: %'li hücreye 2 yazınca Excel %2 (0,02) saklar; Tabcel %200 saklıyordu."""
+    from tabcel.ui.window import Pencere
+    k = CalismaKitabi()
+    s = k.sayfalar[0]
+    kim = s.havuz.kimlik(Stil(sayi_bicimi="0%"))
+    s.bicim_yaz({(1, 1): kim, (2, 1): kim, (3, 1): kim, (4, 1): kim}, {}, {})
+    p = Pencere(k)
+    p.show()
+    g = p.izgara()
+    for r, metin in ((1, "2"), (2, "0,1"), (3, "5%"), (4, "=1+1")):
+        g.hucre_gir(r, 1, metin)
+    g.hucre_gir(1, 2, "2")                                            # Genel hücre: değişmez
+    assert s.deger(1, 1) == 0.02 and s.deger(2, 1) == 0.1 and s.deger(3, 1) == 0.05
+    assert s.hucre(4, 1).formul is not None and s.deger(1, 2) == 2
+    from tabcel.io.csv_io import hucre_metni
+    assert hucre_metni(s, 1, 1) == "%2" or hucre_metni(s, 1, 1) == "2%"
+    p.degisti_mi = lambda: False
+    p.close()

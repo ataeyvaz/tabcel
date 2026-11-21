@@ -231,6 +231,20 @@ def sayi_yaz(n: float) -> str:
     return repr(n).replace(".", ",").replace("e", "E")
 
 
+def yuzde_bicimi_mi(kod: str) -> bool:
+    """Sayı biçimi yüzde mi (`0%`, `0.00%`…; bölümlü/bilimsel değil)."""
+    return bool(kod) and kod.endswith("%") and "E" not in kod and ";" not in kod
+
+
+def otomatik_yuzde(n: float) -> float:
+    """Excel "otomatik yüzde girişi" (varsayılan açık): yüzde biçimli hücreye `%` yazmadan girilen sayı — 1 ve
+    üstü (mutlak) yüzde sayılır (2 → %2 = 0,02), 1'den küçük olduğu gibi kalır (0,1 → %10). Microsoft: "typing
+    10 or 0.1 both result in 10.00%"."""
+    if abs(n) >= 1:
+        return float(_Ondalik(repr(n)) / 100)
+    return n
+
+
 def _yuzde_bol(metin: str, n: float) -> float:
     """`metin` sayısının %100'e bölümü, ondalık aritmetikle (n/100 kayan nokta artığı bırakır;
     düzenleme metniyle gidiş-dönüş birebir olsun)."""

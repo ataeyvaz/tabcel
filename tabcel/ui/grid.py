@@ -27,6 +27,7 @@ from ..formul.sozcuk import FormulHatasi
 from ..formul.kosul import KosulluHesap, dogrula, liste_ogeleri
 from ..model.harmanla import tr_kucuk
 from ..model.deger import Hata
+from ..model.girdi import otomatik_yuzde, yuzde_bicimi_mi
 from ..model.gosterim import goster, sayiyi_sigdir  # noqa: F401  (testler grid.goster'i de kullanır)
 from ..model import sayi_bicimi
 from ..model.sayi_bicimi import BicimSonucu
@@ -3125,6 +3126,9 @@ class Izgara(NesneEtkilesimi, NesneKatmani, QAbstractScrollArea):
                 kod = onerilen_bicim(yeni.formul, self.sayfa, self.sayfa.kitap)   # =TODAY() → tarih, =PMT() → para…
             if kod is not None and self.sayfa.stil(satir, sutun).sayi_bicimi != "General":
                 kod = None                              # biçim yalnız Genel hücreye önerilir (Excel)
+            if (yeni is not None and yeni.formul is None and type(yeni.deger) is float and "%" not in metin
+                    and yuzde_bicimi_mi(self.sayfa.stil(satir, sutun).sayi_bicimi)):
+                yeni = Hucre(otomatik_yuzde(yeni.deger))   # Excel otomatik yüzde girişi: %'li hücreye 2 → %2
         if not self._dogrulama_izni(satir, sutun, yeni):
             return self._dogrulama_sonucu
         yama = {}
