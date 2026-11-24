@@ -1330,3 +1330,8 @@ Excel'in web sürümü (ücretsiz, Microsoft hesabıyla) Türkçe arayüze/yerel
 
 ## [2026-11-21] — Not: Eagle köprüsü (uygulamalar arası çağırma) önerisi
 - Kullanıcı isteği: Eagle Office uygulamaları arasında içerik aktarma/taşıma/düzenleme için çağırma ("EagleViewer'da Düzenle", "Sözcük'e Gönder", "PDF'i EaglePDF'te aç", ortak Ctrl+Shift+P komut çubuğu). **Henüz başlanmadı** ("daha sonra başlarız"). Tam öneri, mimari ve sıra (K1–K5): `eagle-office/surec.md` §8. Bu uygulamadaki kısım o plana göre yapılacak.
+
+## [2026-11-24] — 0.2.2: `--pdf-yap` (pencere açmadan PDF; EaglePDF Excel → PDF bunu çağırır)
+- `Tabcel.exe --pdf-yap <kaynak.xlsx|.xls|.ods> <hedef.pdf>`: `tabcel/ui/pdf_cevir.py`; tüm sayfalar "PDF Olarak Dışa Aktar (tüm sayfalar)" ile aynı (`yazdir.pdf_yaz`). Pencere gösterilmez, soru sorulmaz (parolalı → kod 4, CSV → kod 3), son dosyalara eklenmez. Çıkış kodları: 0/2/3/4/5(boş)/6.
+- Neden: Eagle Office'te Microsoft Office/LibreOffice istenmiyor (kullanıcı, 2026-11-24).
+- Test: `testler/test_pdf_cevir.py` (3) + `test_yazdir.py` geçti.

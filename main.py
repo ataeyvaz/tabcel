@@ -1,4 +1,4 @@
-"""Giriş noktası: python main.py [dosya.xlsx ...]"""
+"""Giriş noktası: python main.py [dosya.xlsx ...]   ·   python main.py --pdf-yap <kaynak> <hedef.pdf> (pencere açmadan PDF)"""
 import sys
 
 from PySide6.QtCore import QLibraryInfo, QTranslator
@@ -11,6 +11,9 @@ from tabcel.ui.window import Pencere
 
 
 def main() -> int:
+    if len(sys.argv) > 1 and sys.argv[1] == "--pdf-yap":   # Eagle Office içi: EaglePDF "Excel → PDF" (ui/pdf_cevir.py)
+        from tabcel.ui import pdf_cevir
+        return pdf_cevir.calistir(sys.argv[1:])
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     # Qt'nin hazır iletişim kutusu metinleri (Tamam/İptal, Evet/Hayır, dosya/renk seçici) Türkçe olsun:
