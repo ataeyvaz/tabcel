@@ -422,6 +422,70 @@ class NesneEtkilesimi:
             return False
         return self.resim_degistir(kimlik, veri)
 
+    # ------------------------------------------------------------------ Eagle köprüsü K1: EagleViewer'da Düzenle
+    def resim_eagleviewer_duzenle(self, kimlik: int) -> bool:
+        """Resmi EagleViewer'da açar (kırp, döndür, yazı ekle…). EagleViewer'da Kaydet'e basılınca resim burada kendiliğinden
+        güncellenir (konum, genişlik, z sırası korunur; TEK geri al adımı). Resim köprünün geçici klasörüne yazılır;
+        kaynak dosyalara dokunulmaz. Kamera (canlı) resmi düzenlenmez."""
+        from . import eagle_kopru as kopru
+        n = self.sayfa.nesne(kimlik)
+        if not isinstance(n, Resim) or n.kaynak or not n.veri:
+            return False
+        if not kopru.kurulu_mu(kopru.EAGLEVIEWER):
+            self.uyari.emit("EagleViewer bu bilgisayarda bulunamadı (Eagle Office kurulumundan eklenebilir).")
+            return False
+        duzenlemeler = self.__dict__.setdefault("_kopru_duzenlemeleri", {})
+        eski = duzenlemeler.pop(kimlik, None)
+        if eski is not None:
+            eski[0].durdur()
+        yol = kopru.gecici_dosya(f"{n.ad or n.etiket}{_resim_uzantisi(n.veri)}")
+        try:
+            yol.write_bytes(n.veri)
+        except OSError as hata:
+            self.uyari.emit(f"Resim geçici klasöre yazılamadı: {hata}")
+            return False
+        izleyici = kopru.DosyaIzleyici(yol, parent=self)
+        izleyici.degisti.connect(lambda y, k=kimlik: self._kopru_resmi_geldi(k, y))
+        duzenlemeler[kimlik] = (izleyici, yol)
+        if not kopru.ac(kopru.EAGLEVIEWER, yol):
+            izleyici.durdur()
+            duzenlemeler.pop(kimlik, None)
+            self.uyari.emit("EagleViewer başlatılamadı.")
+            return False
+        self._durum_iletisi("Resim EagleViewer'da açıldı. Orada Kaydet'e (Ctrl+S) basınca burada güncellenir.")
+        return True
+
+    def _kopru_resmi_geldi(self, kimlik: int, yol: str) -> None:
+        duzenlemeler = self.__dict__.get("_kopru_duzenlemeleri", {})
+        n = self.sayfa.nesne(kimlik)
+        if not isinstance(n, Resim):                          # resim bu arada silindi: izlemeyi bırak
+            kayit = duzenlemeler.pop(kimlik, None)
+            if kayit is not None:
+                kayit[0].durdur()
+            return
+        try:
+            with open(yol, "rb") as f:
+                veri = f.read()
+            resim_coz(veri)
+        except (OSError, ValueError):
+            return                                            # yazma yarımsa bir sonraki değişiklikte yeniden denenir
+        if veri == n.veri:
+            return
+        if self.resim_degistir(kimlik, veri):
+            self._durum_iletisi("Resim EagleViewer'dan güncellendi (Geri Al ile eski hâline dönebilirsiniz).")
+
+    def _durum_iletisi(self, metin: str) -> None:
+        pencere = self.window()
+        if hasattr(pencere, "statusBar"):
+            pencere.statusBar().showMessage(metin, 8000)
+
+    def kopru_duzenlemelerini_bitir(self) -> None:
+        """Pencere/kitap kapanırken: izleyicileri durdurur, geçici dosyaları siler (EagleViewer'da açık kalabilir)."""
+        import shutil
+        for izleyici, yol in self.__dict__.pop("_kopru_duzenlemeleri", {}).values():
+            izleyici.durdur()
+            shutil.rmtree(yol.parent, ignore_errors=True)
+
     def nesne_kopyala(self, kesilen: bool) -> bool:
         n = self.sayfa.nesne(self._secili_nesne) if self._secili_nesne is not None else None
         if n is None:
@@ -497,6 +561,10 @@ class NesneEtkilesimi:
             d.addAction("Dosyadan…", lambda k=n.kimlik: self.resim_degistir_dosyadan(k))
             a = d.addAction("Panodan", lambda k=n.kimlik: self.resim_degistir_panodan(k))
             a.setEnabled(pano_resmi() is not None)
+            if not n.kaynak:                                  # kamera (canlı) resmi düzenlenmez
+                from . import eagle_kopru as kopru
+                e = m.addAction("EagleViewer'da Düzenle…", lambda k=n.kimlik: self.resim_eagleviewer_duzenle(k))
+                e.setEnabled(kopru.kurulu_mu(kopru.EAGLEVIEWER))
         if isinstance(n, Grafik):
             m.addSeparator()
             for metin, istek in (("Veriyi Seç…", "veri"), ("Grafik Türünü Değiştir…", "tur"),
@@ -542,3 +610,16 @@ class NesneEtkilesimi:
             p.drawPolygon(QPolygon([QPoint(uc.x(), uc.y() - r), QPoint(uc.x() + r, uc.y()),
                                     QPoint(uc.x(), uc.y() + r), QPoint(uc.x() - r, uc.y())]))
             p.setClipRect(kirp)
+
+
+def _resim_uzantisi(veri: bytes) -> str:
+    """Bayt imzasından dosya uzantısı (EagleViewer biçimi buna göre tanır ve aynı biçimde kaydeder)."""
+    if veri[:8] == bytes.fromhex("89504e470d0a1a0a"):
+        return ".png"
+    if veri[:3] == bytes.fromhex("ffd8ff"):
+        return ".jpg"
+    if veri[:6] in (b"GIF87a", b"GIF89a"):
+        return ".gif"
+    if veri[:2] == b"BM":
+        return ".bmp"
+    return ".png"

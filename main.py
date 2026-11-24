@@ -21,6 +21,8 @@ def main() -> int:
     cevirmen = QTranslator(app)
     if cevirmen.load("qtbase_tr", QLibraryInfo.path(QLibraryInfo.TranslationsPath)):
         app.installTranslator(cevirmen)
+    from tabcel.ui import kopru_baglanti
+    kopru_baglanti.kur()                           # Eagle köprüsü: EagleViewer'dan resim al vb.
     ikon = resource_dir() / "tabcel.ico"
     if ikon.is_file():
         app.setWindowIcon(QIcon(str(ikon)))

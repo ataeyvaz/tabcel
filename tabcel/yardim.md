@@ -423,6 +423,17 @@ Bir grafik seçiliyken beliren **Grafik** sekmesinde: tür ve veri değiştirme,
 - **Varyant matrisi (Matris giriş…):** *Varyantlar* gibi çeşit tablolarında (Stok takibi → çeşitleri var) formdaki **Matris giriş…** düğmesi beden × renk gibi iki boyutu tek ızgarada girmenizi sağlar. Ürünü seçin, satır (ör. `S, M, L`) ve sütun etiketlerini (ör. `Kırmızı, Mavi`) yazın, **Tabloyu kur**'a basıp adetleri doldurun (Excel'den kopyaladığınız bloğu `Ctrl+V` ile yapıştırabilirsiniz). **Kaydet**'te her dolu hücre ayrı bir kayıt olur; boş hücre yazılmaz. Ürünün kayıtlı çeşitleri ızgaraya otomatik gelir; değerini değiştirirseniz yeni satır açılmaz, mevcut kaydın adedi güncellenir (barkod gibi diğer alanlara dokunulmaz). Tüm kayıtlar form kurallarından geçer; tek ihlal bile varsa hiçbir şey yazılmaz. Matrisin tamamı tek **Geri Al** adımıdır.
 - Yeni kayıt, hazır formüllerin bittiği satırın ötesine eklenirse hesaplanan sütunların formülleri forma kaydederken o satıra da yazılır.
 
+<!-- konu: eagle-office | Eagle Office Uygulamalarıyla Birlikte Çalışma -->
+# Eagle Office uygulamalarıyla birlikte çalışma
+
+{APP_NAME}, Eagle Office paketindeki diğer uygulamalarla birlikte çalışır. Her şey bu bilgisayarda olur; hiçbir şey ağa gönderilmez.
+
+- **Resmi EagleViewer'da düzenleme:** resme sağ tıklayın → **EagleViewer'da Düzenle…**. Resim EagleViewer'da açılır; kırpın, döndürün, yazı ekleyin ve orada **Kaydet**'e (`Ctrl+S`) basın. Resim burada kendiliğinden güncellenir: yeri, genişliği ve üstündeki şekiller (belirtme çizgileri) korunur. Beğenmezseniz **Geri Al** tek adımda eski resme döner. (Kamera resimleri canlı olduğu için bu yolla düzenlenmez.)
+- **EagleViewer'dan / EaglePDF'ten gelen resim:** EagleViewer'da *Gönder → {APP_NAME}'e Gönder* ya da EaglePDF'te *Sayfa → Sayfayı Resim Olarak Gönder* dediğinizde resim, en son çalıştığınız kitabın **etkin hücresine** eklenir. {APP_NAME} kapalıysa açılır.
+- **Dosya → PDF Olarak EaglePDF'te Aç:** kitabın tüm sayfaları PDF yapılıp EaglePDF'te açılır (birleştirme, imza, sayfa ekleme için). Kalıcı kopya için EaglePDF'te **Farklı Kaydet**'i kullanın.
+- **Dosya → Seçimi Sözcük'e Gönder (tablo):** seçili aralık, ekranda göründüğü metinler ve temel biçimiyle (kalın, renk, dolgu, hizalama) Sözcük'teki açık belgenin imleç konumuna tablo olarak eklenir.
+- **Komut Çubuğu** (`Ctrl+Shift+P`): bir iki harf yazıp {APP_NAME}'ın herhangi bir komutunu ya da *Eagle Office ›* ile başlayan komutları çalıştırın (↑/↓ seçer, Enter çalıştırır).
+
 <!-- konu: pano | Kopyala ve Yapıştır -->
 # Kopyala ve Yapıştır
 
@@ -440,6 +451,7 @@ Bir grafik seçiliyken beliren **Grafik** sekmesinde: tür ve veri değiştirme,
 | `Ctrl+N` / `Ctrl+O` / `Ctrl+S` | Yeni / Aç / Kaydet |
 | `Ctrl+Shift+S`, `F12` | Farklı Kaydet |
 | `Ctrl+P` | Yazdır |
+| `Ctrl+Shift+P` | Komut Çubuğu (tüm komutlar ve Eagle Office'e gönderme) |
 | `Ctrl+Z` / `Ctrl+Y` | Geri Al / Yinele |
 | `Ctrl+C` / `Ctrl+X` / `Ctrl+V` | Kopyala / Kes / Yapıştır |
 | `Ctrl+D` / `Ctrl+R` | Aşağı / Sağa doldur (kopyala) |

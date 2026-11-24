@@ -1335,3 +1335,9 @@ Excel'in web sürümü (ücretsiz, Microsoft hesabıyla) Türkçe arayüze/yerel
 - `Tabcel.exe --pdf-yap <kaynak.xlsx|.xls|.ods> <hedef.pdf>`: `tabcel/ui/pdf_cevir.py`; tüm sayfalar "PDF Olarak Dışa Aktar (tüm sayfalar)" ile aynı (`yazdir.pdf_yaz`). Pencere gösterilmez, soru sorulmaz (parolalı → kod 4, CSV → kod 3), son dosyalara eklenmez. Çıkış kodları: 0/2/3/4/5(boş)/6.
 - Neden: Eagle Office'te Microsoft Office/LibreOffice istenmiyor (kullanıcı, 2026-11-24).
 - Test: `testler/test_pdf_cevir.py` (3) + `test_yazdir.py` geçti.
+
+## [2026-11-24] — 0.3: Eagle köprüsü (K1–K5)
+- Ortak modül `eagle_kopru.py` (tek kaynak `eagle-office/kopru/eagle_kopru.py`; **kopyada değişiklik yapma**, `python eagle-office\kopru\esitle.py` ile eşitle, `--denetle` farkı yakalar).
+- `ui/kopru_baglanti.py`: köprü sunucusu (`main.py` → `kur()`): `ekle`+`resim` → en son odaklanılan pencerenin etkin hücresine resim (TEK geri al); `ac`. Giden: **Dosya** menüsünde PDF Olarak EaglePDF'te Aç, Seçimi Sözcük'e Gönder (tablo) (`pano.html_yaz` + çerçeve), Komut Çubuğu — katalogda `dosya.eagle_pdf|eagle_sozcuk|eagle_komut`; Ctrl+Shift+P kuralı gereği ayrı `QShortcut` (`kisayol_kur`).
+- **K1:** resim sağ tık → *EagleViewer'da Düzenle…* (`grid_nesne_etkilesim.resim_eagleviewer_duzenle`): bayt imzasına göre uzantılı geçici dosya, `DosyaIzleyici` (yoklama 0,7 sn; iki yoklamada aynıysa) → `resim_degistir` (konum/genişlik/z sırası korunur, TEK geri al). Kamera resmi düzenlenmez; resim silinirse izleme biter; pencere kapanınca izleyiciler durur, geçici klasör silinir.
+- Testler: `testler/test_kopru.py` (9; gerçek Ctrl+Shift+P tuşu ızgara odaktayken dahil). Yardım: *Eagle Office Uygulamalarıyla Birlikte Çalışma*.

@@ -200,6 +200,8 @@ class Pencere(DosyaIslemleri, BulutIslemleri, HizliErisim, QMainWindow):
         self._giris_gruplari_ekle()
         self.dosya_menusu = QMenu(self)
         self._dosya_menusu_doldur(self.dosya_menusu)
+        from . import kopru_baglanti
+        kopru_baglanti.kisayol_kur(self)                     # Ctrl+Shift+P komut çubuğu (Eagle köprüsü)
         self.serit.sekme_ekle("Giriş", self.bicim_cubugu)
         from .serit_sekmeleri import (EkleSayfasi, FormullerSayfasi, GorunumSayfasi, GozdenGecirSayfasi,
                                       GrafikSayfasi, SayfaDuzeniSayfasi, VeriSayfasi, YardimSayfasi)

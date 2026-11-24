@@ -45,7 +45,8 @@ def test_dosya_menusu_eylemleri_katalogda(pencere):
                                             "bulut_ac_onedrive", "bulut_kaydet_onedrive",
                                             "parola",                                        # Faz 8b
                                             "sablondan_yeni",                                # Faz 10d
-                                            "kitaptan_sablon")}                              # Faz 11
+                                            "kitaptan_sablon",                               # Faz 11
+                                            "eagle_pdf", "eagle_sozcuk", "eagle_komut")}     # Eagle köprüsü (K3–K5)
     menu = pencere.dosya_menusu
     assert all(pencere.eylemler[k] in menu.actions() for k in dosya)
 

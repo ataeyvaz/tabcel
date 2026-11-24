@@ -152,6 +152,8 @@ class DosyaIslemleri:
         ekle("yazdir", "Yazdır…\tCtrl+P", self.yazdir_baslat)
         ekle("pdf_etkin", "PDF Olarak Dışa Aktar (Etkin Sayfa)…", lambda: self.pdf_aktar(False))
         ekle("pdf_tum", "PDF Olarak Dışa Aktar (Tüm Sayfalar)…", lambda: self.pdf_aktar(True))
+        from . import kopru_baglanti
+        kopru_baglanti.menu_doldur(self, menu)                # Eagle köprüsü: EaglePDF'te aç, Sözcük'e gönder, komut çubuğu
         menu.addSeparator()
         self.son_menusu = menu.addMenu("Son Kullanılanlar")
         self.son_menusu.aboutToShow.connect(self._son_menusu_hazirla)
@@ -621,6 +623,8 @@ class DosyaIslemleri:
 
     def _pencere_kapandi(self) -> None:
         self._otokayit_zamanlayici.stop()
+        for g in getattr(self, "_izgaralar", {}).values():   # EagleViewer'da düzenlenen resimlerin izlenmesi biter
+            g.kopru_duzenlemelerini_bitir()
         self.otokayit_bekle()
         kurtarma.sil(self.kurtarma_kimligi)                   # bilerek kapatıldı: kopya gereksiz
         DosyaIslemleri._acik_pencereler.discard(self)

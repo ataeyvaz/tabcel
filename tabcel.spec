@@ -20,7 +20,7 @@ hiddenimports = ["comtypes", "comtypes.client", "PIL", "openpyxl", "et_xmlfile",
 # Kullanılmayan büyük bileşenler (grafikler QPainter ile; QtCharts GPL olduğu için hiç kullanılmaz)
 excludes = ["tkinter", "matplotlib", "numpy", "scipy", "pandas", "torch", "sympy", "networkx",
             "PySide6.QtQuick", "PySide6.QtQml", "PySide6.Qt3DCore", "PySide6.QtWebEngineCore", "PySide6.QtCharts",
-            "PySide6.QtDataVisualization", "PySide6.QtMultimedia", "PySide6.QtNetwork", "PySide6.QtPdf",
+            "PySide6.QtDataVisualization", "PySide6.QtMultimedia", "PySide6.QtPdf",
             "PySide6.QtOpenGL", "PySide6.QtSql", "PySide6.QtTest", "PySide6.QtBluetooth", "PySide6.QtSensors"]
 
 analysis = Analysis(
@@ -35,8 +35,9 @@ analysis = Analysis(
 )
 
 # Qt eklentileri ve DLL'lerinden kullanılmayanlar; arayüz Qt çevirilerini yüklemiyor
+# Qt6Network TUTULUR: Eagle köprüsü yerel kanal (QLocalServer/QLocalSocket) kullanır (2026-11-24)
 UNUSED_QT = ("opengl32sw.dll", "qtvirtualkeyboardplugin", "qt6virtualkeyboard", "qt6quick", "qt6qml",
-             "qt6pdf", "qpdf.dll", "qt6network", "qtnetwork.pyd", "plugins/networkinformation", "plugins/tls",
+             "qt6pdf", "qpdf.dll", "plugins/networkinformation", "plugins/tls",
              "qdirect2d.dll", "qt6opengl.dll")
 
 
