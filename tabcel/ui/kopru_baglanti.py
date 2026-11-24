@@ -84,8 +84,8 @@ def isle(mesaj: dict):
             return False, f"Resim eklenemedi: {hata}"
         g.nesne_ekle(r)
         _one_getir(p)
-        p.statusBar().showMessage(f"Resim {mesaj.get('kaynak') or 'başka bir uygulama'}dan eklendi "
-                                  "(Geri Al ile kaldırabilirsiniz).", 8000)
+        p.statusBar().showMessage(f"Resim eklendi (kaynak: {mesaj.get('kaynak') or 'başka bir uygulama'}). "
+                                  "Geri Al ile kaldırabilirsiniz.", 8000)
         return True, f"Resim Tabcel'e eklendi ({p.belge_adi})."
     return False, "Tabcel bu isteği desteklemiyor."
 
