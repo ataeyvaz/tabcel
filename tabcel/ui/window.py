@@ -307,7 +307,9 @@ class Pencere(DosyaIslemleri, BulutIslemleri, HizliErisim, QMainWindow):
                            ("Ctrl+F3", self.ad_yoneticisi_ac),
                            ("Shift+F4", lambda: self.sonrakini_bul(False)),
                            ("Ctrl+Shift+F4", lambda: self.sonrakini_bul(True)),
-                           ("Ctrl+PgDown", lambda: self._sekme_git(1)), ("Ctrl+PgUp", lambda: self._sekme_git(-1))):
+                           ("Ctrl+PgDown", lambda: self._sekme_git(1)), ("Ctrl+PgUp", lambda: self._sekme_git(-1)),
+                           ("Ctrl+Shift+U", lambda: self.eylemler["harf_ters"].trigger()),
+                           ("Ctrl+Shift+A", lambda: self.eylemler["harf_dongu"].trigger())):
             QShortcut(QKeySequence(tus), self, activated=islev)      # kısayol eyleme konmaz (belirsiz kısayol); ipucunda gösterilir
         for k, a in self.kosullu_eylemleri.items():
             self.eylemler["kosullu." + k] = a
@@ -582,6 +584,9 @@ class Pencere(DosyaIslemleri, BulutIslemleri, HizliErisim, QMainWindow):
             "artan", "azalan", "ozel_sirala", None, "filtre", "filtre_temizle", "filtre_yeniden")),
             ikon="sort_filter32", metin="Sırala ve\nFiltre")
         duzenleme.buyuk(menu=self._menu(("bul", "degistir", "git")), ikon="find32", metin="Bul ve\nSeç")
+        self.bicim_cubugu.harf.setMenu(self._menu((
+            "harf_cumle", "harf_kucuk", "harf_buyuk", "harf_baslik", "harf_ters", None,
+            "harf_dongu", "harf_pencere", "cumle_baslari")))
         for g, konum in ((pano, 0), (stiller, 4), (hucreler, 5), (duzenleme, 6)):
             self.bicim_cubugu.grup_ekle(g, konum)
         for d in self.bicim_cubugu.findChildren(QToolButton):
@@ -664,6 +669,16 @@ class Pencere(DosyaIslemleri, BulutIslemleri, HizliErisim, QMainWindow):
         e("asistan", "Ne yapmak istiyorsun?", lambda: self.asistan_ac(), "Alt+Q", "asistan32")
         e("ozet_tablo", "Özet Tablo…", lambda: self.ozet_tablo_ekle(), "", "pivot32")
         e("yazim", "Yazım Denetimi…", lambda: self.yazim_denetle(), "F7", "spell32")
+        # büyük/küçük harf düzeni (harf_islemleri; Excel'de yok — Word'ün Büyük/Küçük Harf Değiştir'i)
+        from . import harf_islemleri as hi
+        from .. import harf_kurallari as hk
+        for kip, metin in hk.MODES:
+            e("harf_" + kip, metin, lambda k=kip: hi.uygula(self, k), "Ctrl+Shift+U" if kip == hk.TERS else "")
+        e("harf_dongu", "Harf Düzeni Döngüsü (küçük → BÜYÜK → Her Sözcük)", lambda: hi.uygula(self, "dongu"),
+          "Ctrl+Shift+A")
+        e("harf_pencere", "Büyük/Küçük Harf… (seçili hücreler ya da tüm sayfa)", lambda: hi.pencere_ac(self), "",
+          "change_case")
+        e("cumle_baslari", "Cümle Başlarını Denetle…", lambda: hi.cumle_baslarini_denetle(self), "", "sentence_case")
         e("yeni_not", "Yeni Not", lambda: g().not_duzenle(), "Shift+F2", "note32")
         e("notu_sil", "Notu Sil", lambda: g().notu_sil(), "", "note_delete")
         # görünüm

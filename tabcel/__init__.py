@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 APP_NAME = "Tabcel"
-__version__ = "0.3"
+__version__ = "0.4"
 DEVELOPERS = "Developed By Usta ve Ata"
 KUNYE = f"{APP_NAME} {__version__}"
 PAKET_ADI = "Eagle Office"                      # ürün ailesinin ortak adı (Sözcük ve Tabcel bu paketin parçasıdır)

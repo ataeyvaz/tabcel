@@ -34,6 +34,11 @@ Yazım kuralları:
 
 En yenisi en üstte.
 
+## 24 Aralık 2026
+- **Büyük/küçük harf değiştirme:** **Giriş → Yazı Tipi → Aa** seçili hücrelerdeki metinleri **Cümle düzeni.**, **küçük harf**, **BÜYÜK HARF**, **Her Sözcüğün İlk Harfi Büyük** ya da **bÜYÜK/kÜÇÜK harf değiştir** (`Ctrl+Shift+U`) düzenine çevirir; `Ctrl+Shift+A` küçük → BÜYÜK → Her Sözcük arasında döner. **Büyük/Küçük Harf…** ile tüm sayfaya uygulanabilir. Türkçe kurallıdır (i ↔ İ, ı ↔ I); formüllere ve sayılara dokunmaz, tek `Ctrl+Z` ile geri alınır. Hücre düzenlenirken düzenleyicideki seçili metne uygulanır. Bkz. [Biçimlendirme](konu:bicimlendirme).
+- **Cümle başlarını denetle:** **Gözden Geçir → Cümle Başları** (ya da Aa menüsü) noktadan, ünlem ya da soru işaretinden sonra küçük harfle başlayan cümleleri hücre adresiyle listeler, işaretlediklerinizi büyük harfe çevirir. Kısaltmalar (vb., Dr.) ve sıra sayıları (3. sınıf) atlanır. Bkz. [Biçimlendirme](konu:bicimlendirme).
+- **Türkçe Yazdırma Önizleme** (`Ctrl+F2`): sayfalar arasında gezinme, tek/iki/tüm sayfa görünümü, yakınlaştırma; oradan doğrudan **Yazdır…** ya da **PDF Olarak Kaydet…**. Bkz. [Dosyalar, Yazdırma ve Kurtarma](konu:dosyalar).
+
 ## 21 Kasım 2026
 - **Şekiller ve belirtme çizgileri:** Excel'de çizilmiş dikdörtgen, elips ve **belirtme çizgisi** (oklu açıklama kutusu, ör. krokide "E:1", "DEĞERLEME KONUSU TAŞINMAZ") artık görünür, taşınır, boyutlandırılır, öne/arkaya getirilir ve **kaydedince korunur**. Bkz. [Grafikler ve Resimler](konu:grafikler).
 - **Panodan resim yapıştırma:** ekran alıntısı ya da kopyalanan bir resim `Ctrl+V` ile etkin hücreye yapışır.
@@ -245,6 +250,23 @@ Sütun adları büyük/küçük harf, Türkçe harf ve ek farkına bakmaz (`böl
 - **Birleştirme:** birden çok hücre seçili iken Birleştir'e basılırsa yalnız sol üstteki değer kalır (uyarı verilir). Aynı düğme birleşimi geri çözer.
 - **Metni Kaydır** açıkken satır yüksekliği içeriğe göre kendiliğinden artar; satır başlığına çift tıklayarak elle verilen yüksekliği otomatiğe döndürebilirsiniz.
 
+## Büyük/küçük harf (Aa)
+
+**Giriş → Yazı Tipi** grubundaki **Aa** düğmesi seçili hücrelerdeki metinlerin harf düzenini değiştirir. Yalnız **metin** hücreleri değişir; formüllere, sayılara, tarihlere dokunulmaz. Hücre içindeki parça parça biçim (ör. kırmızı kalın bir sözcük) korunur. Her işlem tek `Ctrl+Z` ile geri alınır. Türkçe harf kuralları gözetilir: "ışık" → "IŞIK", "İSTANBUL" → "istanbul".
+
+| Seçenek | Örnek | Kısayol |
+|---|---|---|
+| Cümle düzeni. | "TESLİM EDİLDİ. FATURA BEKLENİYOR." → "Teslim edildi. Fatura bekleniyor." | |
+| küçük harf | "ANKARA" → "ankara" | |
+| BÜYÜK HARF | "ankara" → "ANKARA" | |
+| Her Sözcüğün İlk Harfi Büyük | "ahmet yılmaz" → "Ahmet Yılmaz" | |
+| bÜYÜK/kÜÇÜK harf değiştir | "aHMET yILMAZ" → "Ahmet Yılmaz" | `Ctrl+Shift+U` |
+| Harf düzeni döngüsü | küçük → BÜYÜK → Her Sözcük → küçük … | `Ctrl+Shift+A` |
+
+- **Büyük/Küçük Harf…** penceresinde dönüşümü ve kapsamı (**seçili hücreler** ya da **tüm sayfa**) seçersiniz.
+- Hücreyi düzenlerken (`F2` ya da yazarken) bu komutlar düzenleme kutusundaki **seçili metne** (seçim yoksa tümüne) uygulanır; formül yazarken bir şey yapmaz.
+- **Cümle Başlarını Denetle…** (Aa menüsü ya da **Gözden Geçir → Cümle Başları**): nokta, ünlem ya da soru işaretinden sonra küçük harfle başlayan cümleleri hücre adresi ve çevresindeki metinle listeler; işaretlediklerinizi tek adımda büyük harfe çevirir. Seçim tek hücreyse tüm sayfada, değilse seçili hücrelerde arar. Kısaltmalar (vb., vs., örn., Dr., No. …), sıra sayıları (3. sınıf, XX. yüzyıl) ve iPhone gibi sözcükler atlanır; üç nokta sonrası ve çok cümleli hücrenin ilk harfi "emin değil" olarak işaretsiz gelir. Tek sözcüklü ya da tek cümlelik hücrelerin ilk harfine bakılmaz ("adet", "kg" gibi).
+
 <!-- konu: doldurma | Doldurma ve Seriler -->
 # Doldurma ve Seriler
 
@@ -376,7 +398,7 @@ Bir grafik seçiliyken beliren **Grafik** sekmesinde: tür ve veri değiştirme,
 
 ## Yazdırma ve PDF
 
-**Sayfa Düzeni** sekmesi: kenar boşlukları, yönlendirme, kâğıt boyutu, yazdırma alanı, başlıkları yazdır, ölçek, genişliği ve/veya yüksekliği tek sayfaya sığdır, sayfa sırası. `Ctrl+P` yazdırır, **Dosya → Yazdırma Önizleme** sonucu gösterir; etkin sayfa ya da tüm sayfalar **PDF** olarak dışa aktarılabilir.
+**Sayfa Düzeni** sekmesi: kenar boşlukları, yönlendirme, kâğıt boyutu, yazdırma alanı, başlıkları yazdır, ölçek, genişliği ve/veya yüksekliği tek sayfaya sığdır, sayfa sırası. `Ctrl+P` yazdırır, **Dosya → Yazdırma Önizleme** (`Ctrl+F2`) sonucu gösterir: sayfalar arasında oklar, sayfa kutusu, `Page Up`/`Page Down` ile gezinilir; tek sayfa, iki sayfa yan yana ya da tüm sayfalar görünümü ve yakınlaştırma (önizlemede Ctrl ile artı ya da eksi tuşu) seçilir; **Yazdır…** ve **PDF Olarak Kaydet…** düğmeleri önizlemeden doğrudan çalışır; etkin sayfa ya da tüm sayfalar **PDF** olarak dışa aktarılabilir.
 
 **Grafik ve resimler** de yazdırılır ve PDF'e girer. Grafikler vektör olarak çizilir (büyütünce bulanıklaşmaz). Yazdırma alanı ayarlamadıysanız alan, hücreler ile grafik/resimlerin kapladığı yeri birlikte kapsar; sayfada yalnız grafik olsa bile basılır. Bir grafik sayfa sınırına denk gelirse (Excel'deki gibi) iki sayfaya bölünerek basılır; yazdırma alanı ayarladıysanız alanın dışında kalan kısmı basılmaz.
 
@@ -451,6 +473,7 @@ Bir grafik seçiliyken beliren **Grafik** sekmesinde: tür ve veri değiştirme,
 | `Ctrl+N` / `Ctrl+O` / `Ctrl+S` | Yeni / Aç / Kaydet |
 | `Ctrl+Shift+S`, `F12` | Farklı Kaydet |
 | `Ctrl+P` | Yazdır |
+| `Ctrl+F2` | Yazdırma Önizleme |
 | `Ctrl+Shift+P` | Komut Çubuğu (tüm komutlar ve Eagle Office'e gönderme) |
 | `Ctrl+Z` / `Ctrl+Y` | Geri Al / Yinele |
 | `Ctrl+C` / `Ctrl+X` / `Ctrl+V` | Kopyala / Kes / Yapıştır |
@@ -462,6 +485,8 @@ Bir grafik seçiliyken beliren **Grafik** sekmesinde: tür ve veri değiştirme,
 | `Alt+=` | Otomatik Toplam |
 | `Ctrl+B` / `Ctrl+I` / `Ctrl+U` | Kalın / İtalik / Altı çizili |
 | `Ctrl+5` | Üstü çizili |
+| `Ctrl+Shift+U` | bÜYÜK/kÜÇÜK harf değiştir (seçili hücreler) |
+| `Ctrl+Shift+A` | Harf düzeni döngüsü: küçük → BÜYÜK → Her Sözcük |
 | `Ctrl+1` | Hücreleri Biçimlendir |
 | `Ctrl+Shift+4` / `Ctrl+Shift+5` / `Ctrl+Shift+1` | Para / Yüzde / Binlik ayraçlı sayı |
 | `Ctrl+F` / `Ctrl+H` | Bul / Değiştir |
@@ -520,6 +545,7 @@ Bir grafik seçiliyken beliren **Grafik** sekmesinde: tür ve veri değiştirme,
 - **Gizli sayfa:** Excel'de gizli olan sayfa {APP_NAME}'te sekme olarak görünür (gizleme/gösterme komutu yoktur); kaydedince dosyada yine gizli kalır. *Çok gizli* sayfalar (Excel'in Göster listesinde bile çıkmayanlar) dosyada çok gizli kalır. *Paylaşım Temizleyici* gizli sayfadaki ve `_tabcel` şablon bilgisindeki kişisel verileri ayrıca bildirir.
 - **Paylaşım Temizleyici** Excel'de yoktur. Üst/alt bilgi {APP_NAME}'te saklanmadığı için temiz kopyada hiç bulunmaz; resimlerin içi taranamaz.
 - **Şablondan Yeni** Excel'de yoktur. Üretilen dosya sıradan bir .xlsx'tir; şablon bilgisi çok gizli `_tabcel` sayfasındadır (Excel'de düzenlerseniz uyuşmazlığı {APP_NAME} açılışta uyarır). Açılır listeler boş satırları da içerebilir; doğrulama yapıştırılan veriyi denetlemez (Excel'de de böyledir).
+- **Büyük/küçük harf değiştirme (Aa)** ve **Cümle Başlarını Denetle** Excel'de yoktur (Word'den alındı; Excel'de BÜYÜKHARF/KÜÇÜKHARF/YAZIM.DÜZENİ işlevleriyle yardımcı sütun gerekir). Kısayolları `Ctrl+Shift+U` ve `Ctrl+Shift+A`, Excel'de formül çubuğunu genişletme ve işlev bağımsız değişkenlerini ekleme içindir; {APP_NAME}'te bu iki Excel komutu yoktur.
 - Veri bulutta tutulmaz; bulut yapay zekâ, hesap girişi ve telemetri yoktur.
 
 <!-- konu: sorunlar | Sık Sorulanlar ve Sorun Giderme -->

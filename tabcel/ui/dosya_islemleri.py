@@ -94,7 +94,7 @@ class DosyaIslemleri:
         self._bulut_kur()
         for tus, islem in (("Ctrl+N", self.yeni), ("Ctrl+O", self.ac_penceresi), ("Ctrl+S", self.kaydet),
                            ("Ctrl+Shift+S", self.farkli_kaydet), ("F12", self.farkli_kaydet),
-                           ("Ctrl+P", self.yazdir_baslat)):
+                           ("Ctrl+P", self.yazdir_baslat), ("Ctrl+F2", self.onizleme_ac)):
             QShortcut(QKeySequence(tus), self, activated=lambda f=islem: f(), context=Qt.WindowShortcut)
 
     def _gorunum_olayi(self, olay) -> None:
@@ -148,7 +148,7 @@ class DosyaIslemleri:
         self._bulut_menusu_doldur(menu)                       # yalnız bilgisayarda o bulut klasörü varsa görünür (7a)
         menu.addSeparator()
         ekle("sayfa_yapisi", "Sayfa Yapısı…", self.sayfa_yapisi_ac)
-        ekle("onizleme", "Yazdırma Önizleme…", self.onizleme_ac)
+        ekle("onizleme", "Yazdırma Önizleme…\tCtrl+F2", self.onizleme_ac)
         ekle("yazdir", "Yazdır…\tCtrl+P", self.yazdir_baslat)
         ekle("pdf_etkin", "PDF Olarak Dışa Aktar (Etkin Sayfa)…", lambda: self.pdf_aktar(False))
         ekle("pdf_tum", "PDF Olarak Dışa Aktar (Tüm Sayfalar)…", lambda: self.pdf_aktar(True))
@@ -739,14 +739,13 @@ class DosyaIslemleri:
         return True
 
     def onizleme_ac(self) -> None:
-        from PySide6.QtPrintSupport import QPrintPreviewDialog, QPrinter
+        """Türkçe baskı önizleme (ortak `baski_onizleme.py`): yazdırmayla aynı çizim; oradan Yazdır / PDF."""
         from . import yazdir as yz
-        printer = QPrinter(QPrinter.HighResolution)
-        d = QPrintPreviewDialog(printer, self)
+        from .baski_onizleme import OnizlemePenceresi
+
         def ciz(pr):
-            try:
-                yz.yazdir(pr, self._yazdirilacak(), self.belge_adi)
-            except OSError:
-                pass                                          # önizlemede hedef yok; sessiz
-        d.paintRequested.connect(ciz)
-        d.exec()
+            if not yz.yazdir(pr, self._yazdirilacak(), self.belge_adi):
+                raise ValueError("yazdırılacak bir şey yok, sayfa boş")
+
+        OnizlemePenceresi(self, ciz, yazdir=self.yazdir_baslat, pdf=lambda: self.pdf_aktar(False),
+                          baslik="Yazdırma Önizleme").exec()

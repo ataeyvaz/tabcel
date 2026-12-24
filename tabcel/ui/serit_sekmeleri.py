@@ -172,6 +172,7 @@ class GozdenGecirSayfasi(SeritSayfasi):
         e = pencere.eylemler
         y = SeritGrubu("Yazım", 6, "spell32")
         y.buyuk(e["yazim"], metin="Yazım\nDenetimi")
+        y.buyuk(e["cumle_baslari"], ikon="sentence_case", metin="Cümle\nBaşları")
         self.grup_ekle(y)
         sg = SeritGrubu("Denetim", 6, "saglik32")
         sg.buyuk(e["saglik"], ikon="saglik32", metin="Tablo\nSağlığı")

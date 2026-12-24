@@ -24,6 +24,8 @@ ICONS = {
     "font_color": {"text": [("A", 14, False, False, (0, -1, 20, 16))], "bar": True},
     # dolgu kovası: eğik kova + damla; altta seçili renk çubuğu
     "fill_color": {"svg": "M5.5 9.5L10 5 L14.5 9.5 L10 14 Z M10 5V2.5 M16.5 11.5V13.5", "bar": True},
+    "change_case": {"text": [("Aa", 12, False, False, (0, 2, 20, 16))]},
+    "sentence_case": {"svg": "M3.5 16.5H6.5", "text": [("Ab.", 11, False, False, (0, 2, 20, 14))]},
     "grow_font": {"svg": "M13.5 6.5L15.5 4.5L17.5 6.5", "text": [("A", 15, False, False, (0, 1, 14, 18))]},
     "shrink_font": {"svg": "M13.5 4.5L15.5 6.5L17.5 4.5", "text": [("A", 12, False, False, (0, 3, 14, 16))]},
     "align_left": {"svg": "M3.5 4.5H16.5 M3.5 8.5H11.5 M3.5 12.5H16.5 M3.5 16.5H11.5"},

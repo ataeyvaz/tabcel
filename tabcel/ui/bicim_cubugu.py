@@ -78,6 +78,9 @@ class BicimCubugu(SeritSayfasi):
         self.boyut.lineEdit().editingFinished.connect(self._boyut_girildi)
         self.buyut = self._dugme("grow_font", "Yazı Tipini Büyüt", lambda: self._boyut_adim(+1))
         self.kucult = self._dugme("shrink_font", "Yazı Tipini Küçült", lambda: self._boyut_adim(-1))
+        # Büyük/Küçük Harf Değiştir (Aa): menüsünü pencere kurar (harf_islemleri; eylem kataloğundan)
+        self.harf = self._dugme("change_case", "Büyük/Küçük Harf Değiştir", lambda: None)
+        self.harf.setPopupMode(QToolButton.InstantPopup)
 
         # karakter biçimi
         self.kalin = self._dugme("bold", "Kalın (Ctrl+B)", lambda: self._degistir(bi.kalin_yamasi), True)
@@ -149,7 +152,7 @@ class BicimCubugu(SeritSayfasi):
 
         # gruplar (5j-4): düğmeler serbest satırlarla dizilir; Hücreleri Biçimlendir ↘ başlatıcıları
         yg = SeritGrubu("Yazı Tipi", 9, "bold")
-        yg.satirlar([[self.yazi_tipi, self.boyut, self.buyut, self.kucult],
+        yg.satirlar([[self.yazi_tipi, self.boyut, self.buyut, self.kucult, self.harf],
                      [self.kalin, self.italik, self.altcizili, self.kenarlik, self.dolgu, self.yazi_rengi]])
         self.pencere_dugmesi = yg.baslatici_ekle(lambda: self.penceresi_ac(2),
                                                  "Hücreleri Biçimlendir (Ctrl+1)")
