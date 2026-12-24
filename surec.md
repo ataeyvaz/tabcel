@@ -1351,3 +1351,4 @@ Excel'in web sürümü (ücretsiz, Microsoft hesabıyla) Türkçe arayüze/yerel
 - Cümle başı denetimi: hücrenin ilk harfi yalnız hücrede ≥ 2 cümle varsa ve "emin değil" (tabloda "adet", "kg" gibi küçük harfle başlayan hücreler olağan).
 - **Yazdırma Önizleme** artık Qt'nin İngilizce QPrintPreviewDialog'u değil, ortak Türkçe `ui/baski_onizleme.py` (QPrintPreviewWidget; gezinme, tek/iki/tüm sayfa, yakınlaştırma, Yazdır…, PDF Olarak Kaydet…). Çizim yine `yazdir.yazdir`.
 - Testler: `testler/test_harf_duzeni.py` (6). İlgili 14 test dosyası: 227 geçti (yardımdaki `Ctrl+-` yazımı düzeltildi). Tam paket bellek yüzünden yine koşturulmadı (tek süreçte 3,3 GB'a çıktı, durduruldu).
+- **Karar (kullanıcı, 2026-12-24):** kural 14'e harf düzeni istisnası eklendi (CLAUDE.md): Aa/cümle başı ortak `harf_kurallari` kullanır.
