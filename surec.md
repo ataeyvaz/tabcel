@@ -1352,3 +1352,8 @@ Excel'in web sürümü (ücretsiz, Microsoft hesabıyla) Türkçe arayüze/yerel
 - **Yazdırma Önizleme** artık Qt'nin İngilizce QPrintPreviewDialog'u değil, ortak Türkçe `ui/baski_onizleme.py` (QPrintPreviewWidget; gezinme, tek/iki/tüm sayfa, yakınlaştırma, Yazdır…, PDF Olarak Kaydet…). Çizim yine `yazdir.yazdir`.
 - Testler: `testler/test_harf_duzeni.py` (6). İlgili 14 test dosyası: 227 geçti (yardımdaki `Ctrl+-` yazımı düzeltildi). Tam paket bellek yüzünden yine koşturulmadı (tek süreçte 3,3 GB'a çıktı, durduruldu).
 - **Karar (kullanıcı, 2026-12-24):** kural 14'e harf düzeni istisnası eklendi (CLAUDE.md): Aa/cümle başı ortak `harf_kurallari` kullanır.
+
+## [2026-12-25] — Önizlemeden sayfa yapısı + taşma uyarısı
+- Ortak tek kaynak `eagle-office/kopru/sayfa_duzeni_cubugu.py` (SayfaDuzeniCubugu; düzen nesnesi: secenekler, durum(), uygula(ad, anahtar), isteğe bağlı pencere_ac(), tasma()); **kopyada değişiklik yapma**, `esitle.py` ile eşitle. Ortak `baski_onizleme.py` `duzen=` alır, çubuğu ikinci satırda gösterir, değişiklikte `updatePreview`.
+- `ui/onizleme_duzeni.py` (TabcelDuzeni): yön, kâğıt, kenar (KENAR_HAZIR), ölçekleme (yok / sayfa / sütun / satır sığdır, %90/75/50); hepsi `sayfa_yapisi_degistir` → her değişiklik ayrı geri al. Taşma: sütun grubu sayısı > el ile sütun sonu + 1 ise bilgi satırında kırmızı uyarı.
+- Test: `testler/test_onizleme_duzeni.py` (2). İlgili 21 test dosyası: 338 geçti. Sürüm hâlâ 0.4 (derlemede 0.4.1'e çıkarılacak).

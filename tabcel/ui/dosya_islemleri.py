@@ -742,10 +742,11 @@ class DosyaIslemleri:
         """Türkçe baskı önizleme (ortak `baski_onizleme.py`): yazdırmayla aynı çizim; oradan Yazdır / PDF."""
         from . import yazdir as yz
         from .baski_onizleme import OnizlemePenceresi
+        from .onizleme_duzeni import TabcelDuzeni
 
         def ciz(pr):
             if not yz.yazdir(pr, self._yazdirilacak(), self.belge_adi):
                 raise ValueError("yazdırılacak bir şey yok, sayfa boş")
 
         OnizlemePenceresi(self, ciz, yazdir=self.yazdir_baslat, pdf=lambda: self.pdf_aktar(False),
-                          baslik="Yazdırma Önizleme").exec()
+                          baslik="Yazdırma Önizleme", duzen=TabcelDuzeni(self)).exec()
