@@ -191,8 +191,11 @@ def test_son_dosyalar(tmp_path):
     p.dosya_ac(a)                                          # öne çıkar, yinelenmez
     assert [os.path.basename(y) for y in son_dosyalar.oku()] == ["a.xlsx", "b.xlsx"]
     p.son_menusu.aboutToShow.emit()
-    assert [x.text() for x in p.son_menusu.actions()] == ["a.xlsx", "b.xlsx"]
-    for i in range(12):
+    # ortak son_belgeler.py biçimi (2026-12-25): "&n  ad\tklasör", ardından Tümünü Göster / Listeyi Temizle
+    metinler = [x.text() for x in p.son_menusu.actions() if not x.isSeparator()]
+    assert [m.split("\t")[0] for m in metinler[:2]] == ["&1  a.xlsx", "&2  b.xlsx"]
+    assert metinler[2:] == ["Tümünü Göster ve Düzenle…", "Listeyi Temizle (sabitlenenler kalır)"]
+    for i in range(30):
         son_dosyalar.ekle(str(tmp_path / f"x{i}.xlsx"))
     assert len(son_dosyalar.oku()) == son_dosyalar.SINIR
 

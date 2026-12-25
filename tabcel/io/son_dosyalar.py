@@ -5,7 +5,7 @@ from typing import List
 
 from .. import veri_klasoru
 
-SINIR = 10
+SINIR = 25          # ortak son_belgeler.py ile aynı (menüde 10 gösterilir)
 
 
 def _yol() -> str:

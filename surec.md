@@ -1357,3 +1357,8 @@ Excel'in web sürümü (ücretsiz, Microsoft hesabıyla) Türkçe arayüze/yerel
 - Ortak tek kaynak `eagle-office/kopru/sayfa_duzeni_cubugu.py` (SayfaDuzeniCubugu; düzen nesnesi: secenekler, durum(), uygula(ad, anahtar), isteğe bağlı pencere_ac(), tasma()); **kopyada değişiklik yapma**, `esitle.py` ile eşitle. Ortak `baski_onizleme.py` `duzen=` alır, çubuğu ikinci satırda gösterir, değişiklikte `updatePreview`.
 - `ui/onizleme_duzeni.py` (TabcelDuzeni): yön, kâğıt, kenar (KENAR_HAZIR), ölçekleme (yok / sayfa / sütun / satır sığdır, %90/75/50); hepsi `sayfa_yapisi_degistir` → her değişiklik ayrı geri al. Taşma: sütun grubu sayısı > el ile sütun sonu + 1 ise bilgi satırında kırmızı uyarı.
 - Test: `testler/test_onizleme_duzeni.py` (2). İlgili 21 test dosyası: 338 geçti. Sürüm hâlâ 0.4 (derlemede 0.4.1'e çıkarılacak).
+
+## [2026-12-25] — Son kullanılan belgeler (ortak modül)
+- Ortak tek kaynak `eagle-office/kopru/son_belgeler.py` (SonBelgeler + AyarDeposu/JsonDeposu, `menu_kur`, SonBelgelerPenceresi); **kopyada değişiklik yapma**, `esitle.py` ile eşitle. Liste 25 (menüde 10), ★ sabitlenenler ayrı anahtarda (`sabit_dosyalar`), listeden düşmez. Menü yalnız açılırken dolar (şerit/katalog taraması geçici öğeleri görmesin).
+- `ui/dosya_islemleri.son_belgeleri()`: aynı `son_dosyalar.json` (geçmiş korunur) + `sabit_dosyalar.json`; `io/son_dosyalar.SINIR` 10 → 25. Eski `_son_menusu_hazirla` kaldırıldı.
+- **Test değişikliği (kullanıcıya bildirildi):** `test_dosya_menusu.py::test_son_dosyalar` menü metni beklentisi yeni biçime (`&1  a.xlsx\tklasör` + Tümünü Göster / Listeyi Temizle) ve sınır döngüsü 12 → 30 güncellendi; sıkılık aynı.

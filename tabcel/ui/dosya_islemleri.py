@@ -30,6 +30,23 @@ ACMA_FILTRESI = ("Excel, ODS ve CSV (*.xlsx *.xls *.ods *.csv);;" + XLSX_FILTRES
                  + ";;CSV (*.csv);;Tüm Dosyalar (*.*)")
 
 
+def son_belgeleri():
+    """Son kullanılan belgeler (ortak `son_belgeler.py`): `veri_klasoru()/son_dosyalar.json` (io.son_dosyalar ile aynı
+    dosya) + `sabit_dosyalar.json`. Klasör her erişimde okunur (testler ortam değişkeniyle değiştirir)."""
+    from .. import veri_klasoru
+    from . import son_belgeler
+
+    class _Depo(son_belgeler.JsonDeposu):
+        def __init__(self):
+            pass
+
+        @property
+        def klasor(self):
+            return str(veri_klasoru())
+
+    return son_belgeler.SonBelgeler(_Depo(), sinir=son_dosyalar.SINIR)
+
+
 def _damga(yol: str):
     """Dosyanın (değişiklik zamanı ns, boyut); yoksa None."""
     try:
@@ -156,20 +173,10 @@ class DosyaIslemleri:
         kopru_baglanti.menu_doldur(self, menu)                # Eagle köprüsü: EaglePDF'te aç, Sözcük'e gönder, komut çubuğu
         menu.addSeparator()
         self.son_menusu = menu.addMenu("Son Kullanılanlar")
-        self.son_menusu.aboutToShow.connect(self._son_menusu_hazirla)
+        from . import son_belgeler
+        son_belgeler.menu_kur(self.son_menusu, son_belgeleri(), self.dosya_ac, self)
         menu.addSeparator()
         ekle("cikis", "Çıkış", self.close)
-
-    def _son_menusu_hazirla(self) -> None:
-        self.son_menusu.clear()
-        liste = son_dosyalar.oku()
-        if not liste:
-            self.son_menusu.addAction("(boş)").setEnabled(False)
-            return
-        for y in liste:
-            self.son_menusu.addAction(os.path.basename(y)).triggered.connect(
-                lambda _=False, yol=y: self.dosya_ac(yol))
-            self.son_menusu.actions()[-1].setToolTip(y)
 
     # ------------------------------------------------------------------ durum
     def degisti_mi(self) -> bool:
